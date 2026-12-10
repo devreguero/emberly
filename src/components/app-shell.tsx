@@ -2,87 +2,88 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Compass, Gamepad2, LogIn, MessageCircle, Send, Swords, Trophy, UserRound, Zap } from "lucide-react";
-import { api } from "@/trpc/react";
+import { useEffect, useState } from "react";
+import { Bell, Compass, Home, LogIn, LogOut, Moon, Send, Server, Sun, Swords, UserRound } from "lucide-react";
+import { useTheme } from "next-themes";
 import { signOut, useSession } from "next-auth/react";
+import { api } from "@/trpc/react";
+import { Avatar } from "@/components/ui";
 
+// Top lives inside the feed as a tab, so "/top" also lights up Home.
 const links = [
-  { href: "/", label: "Feed", icon: Zap },
-  { href: "/top", label: "Top", icon: Trophy },
+  { href: "/", label: "Feed", icon: Home, match: (p: string) => p === "/" || p.startsWith("/top") },
   { href: "/explore", label: "Explore", icon: Compass },
   { href: "/teams", label: "Teams", icon: Swords },
-  { href: "/discords", label: "Discords", icon: MessageCircle },
+  { href: "/discords", label: "Discords", icon: Server },
 ];
+const isActive = (l: { href: string; match?: (p: string) => boolean }, path: string) => l.match ? l.match(path) : path.startsWith(l.href);
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { data: session } = useSession();
+  const me = session?.user;
+  const profileHref = me ? `/profile/${me.id}` : "/login";
 
-  return (
-    <div className="app-background min-h-screen text-zinc-100">
-      <header className="sticky top-0 z-30 border-b border-white/[.07] bg-[#09090f]/85 backdrop-blur-2xl">
-        <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" aria-label="Emberly home" className="group flex items-center gap-2.5">
-            <span className="brand-mark grid size-9 place-items-center rounded-xl text-white shadow-lg shadow-violet-950/50 transition-transform group-hover:rotate-[-5deg] group-hover:scale-105">
-              <Gamepad2 size={19} strokeWidth={2.2} />
-            </span>
-            <span className="text-[19px] font-black tracking-tight">emberly<span className="text-violet-400">.</span></span>
-          </Link>
+  return <div className="min-h-screen bg-bg text-fg">
+    <header className="sticky top-0 z-30 bg-bg/85 backdrop-blur-xl">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 md:h-[72px]">
+        <Link href="/" className="font-display text-[22px] font-extrabold tracking-tight">emberly</Link>
 
-          <nav aria-label="Main navigation" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 rounded-2xl border border-white/[.06] bg-white/[.025] p-1 md:flex">
-            {links.map(({ href, label, icon: Icon }) => {
-              const active = href === "/" ? path === "/" : path.startsWith(href);
-              return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`flex items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold transition-colors ${active ? "bg-white/[.09] text-white shadow-sm" : "text-zinc-500 hover:bg-white/[.05] hover:text-zinc-200"}`}>
-                <Icon size={15} className={active ? "text-violet-300" : ""} />{label}
-              </Link>;
-            })}
-          </nav>
+        {/* Desktop: centered pill navigation */}
+        <nav aria-label="Main navigation" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 rounded-full bg-surface p-1.5 md:flex">
+          {links.map(l => {
+            const active = isActive(l, path);
+            return <Link key={l.href} href={l.href} aria-current={active ? "page" : undefined} className={`flex h-10 items-center gap-2 rounded-full px-4 text-sm font-bold transition ${active ? "bg-brand text-brand-fg" : "text-muted hover:text-fg"}`}>
+              <l.icon size={17} strokeWidth={active ? 2.4 : 2} />{l.label}
+            </Link>;
+          })}
+        </nav>
 
-          <div className="flex items-center gap-2">
-            {session?.user ? <>
-              <Inbox />
-              <Link href={`/profile/${session.user.id}`} className="flex items-center gap-2 rounded-xl p-1.5 pr-2.5 transition hover:bg-white/[.06]">
-                <img src={session.user.image ?? `https://api.dicebear.com/9.x/avataaars/svg?seed=${session.user.name}`} alt="" className="size-8 rounded-full bg-zinc-800 ring-1 ring-white/10" />
-                <span className="hidden max-w-28 truncate text-sm font-semibold sm:block">{session.user.name ?? "Player"}</span>
-              </Link>
-              <button onClick={() => signOut()} className="hidden rounded-lg px-2 py-2 text-xs font-medium text-zinc-500 transition hover:bg-white/[.05] hover:text-zinc-200 sm:block">Sign out</button>
-            </> : <Link href="/login" className="flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-zinc-950 transition hover:bg-violet-100">
-              <LogIn size={15} /> Sign in
-            </Link>}
-          </div>
+        <div className="flex items-center gap-1">
+          <ThemeToggle />
+          {me ? <>
+            <Inbox />
+            <Link href={profileHref} aria-label="Your profile" className="ml-1 hidden rounded-full md:block"><Avatar name={me.name} image={me.image} size="size-10" /></Link>
+            <button onClick={() => signOut()} aria-label="Sign out" title="Sign out" className="grid size-10 place-items-center rounded-full text-muted transition hover:bg-surface hover:text-fg"><LogOut size={19} /></button>
+          </> : <Link href="/login" className="ml-1 flex h-10 items-center gap-1.5 rounded-full bg-brand px-5 text-sm font-bold text-brand-fg transition hover:bg-brand-hover"><LogIn size={16} />Sign in</Link>}
         </div>
-      </header>
+      </div>
+    </header>
 
-      <main className="relative mx-auto min-h-[calc(100vh-68px)] max-w-7xl px-4 pb-28 pt-8 sm:px-6 md:pb-12 md:pt-10">
-        <div className="pointer-events-none absolute -top-20 left-1/2 -z-0 h-72 w-[min(60vw,680px)] -translate-x-1/2 rounded-full bg-violet-800/[.08] blur-[100px]" />
-        <div className="relative">{children}</div>
-      </main>
+    <main className="mx-auto max-w-5xl px-4 pb-28 pt-2 sm:px-6 md:pb-12 md:pt-6">{children}</main>
 
-      <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-white/[.08] bg-[#0b0b12]/90 px-2 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur-2xl md:hidden">
-        {links.map(({ href, label, icon: Icon }) => {
-          const active = href === "/" ? path === "/" : path.startsWith(href);
-          return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-semibold transition ${active ? "text-violet-300" : "text-zinc-500"}`}>
-            <Icon size={19} strokeWidth={active ? 2.4 : 1.8} />{label}
-          </Link>;
-        })}
-        <Link href={session?.user ? `/profile/${session.user.id}` : "/login"} aria-current={path.startsWith("/profile") ? "page" : undefined} className={`flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-semibold transition ${path.startsWith("/profile") ? "text-violet-300" : "text-zinc-500"}`}>
-          <UserRound size={19} />Profile
-        </Link>
-      </nav>
-    </div>
-  );
+    {/* Mobile: floating bottom tab bar */}
+    <nav aria-label="Mobile navigation" className="fixed inset-x-3 bottom-3 z-30 grid grid-cols-5 rounded-full border border-line bg-surface/95 p-1.5 backdrop-blur-xl md:hidden" style={{ marginBottom: "env(safe-area-inset-bottom)" }}>
+      {[...links, { href: profileHref, label: "Profile", icon: UserRound, match: (p: string) => p.startsWith("/profile") || p === "/login" }].map(l => {
+        const active = isActive(l, path);
+        return <Link key={l.label} href={l.href} aria-label={l.label} aria-current={active ? "page" : undefined} className={`grid h-11 place-items-center rounded-full transition ${active ? "bg-brand text-brand-fg" : "text-muted"}`}>
+          <l.icon size={21} strokeWidth={active ? 2.4 : 1.9} />
+        </Link>;
+      })}
+    </nav>
+  </div>;
 }
 
-/** Messages and notifications icons with unread badges (polled; no realtime service). */
+function ThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false); useEffect(() => setMounted(true), []);
+  const dark = !mounted || resolvedTheme !== "light";
+  return <button onClick={() => setTheme(dark ? "light" : "dark")} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"} title={dark ? "Light theme" : "Dark theme"}
+    className="grid size-10 place-items-center rounded-full text-muted transition hover:bg-surface hover:text-fg">
+    {dark ? <Sun size={19} /> : <Moon size={19} />}
+  </button>;
+}
+
+/** Messages and notifications with unread badges (polled; no realtime service). */
 function Inbox() {
   const path = usePathname();
   const poll = { refetchInterval: 15_000, refetchOnWindowFocus: true };
   const messages = api.chat.unreadCount.useQuery(undefined, poll);
   const notifications = api.notification.unreadCount.useQuery(undefined, poll);
-  const item = (href: string, label: string, Icon: typeof Bell, count = 0) =>
-    <Link href={href} aria-label={count ? `${label} (${count} unread)` : label} aria-current={path.startsWith(href) ? "page" : undefined} className={`relative grid size-10 place-items-center rounded-xl transition hover:bg-white/[.06] ${path.startsWith(href) ? "text-violet-300" : "text-zinc-400"}`}>
-      <Icon size={19} />
-      {count > 0 && <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-black leading-4 text-white">{count > 99 ? "99+" : count}</span>}
-    </Link>;
+  const badge = (count = 0) => count > 0 && <span className={`absolute -right-0.5 -top-0.5 grid min-w-[18px] place-items-center rounded-full border-2 bg-heart px-1 text-[10px] font-extrabold leading-[14px] text-white border-bg`}>{count > 99 ? "99+" : count}</span>;
+  const item = (href: string, label: string, Icon: typeof Bell, count = 0) => {
+    const name = count ? `${label} (${count} unread)` : label;
+    return <Link key={href} href={href} aria-label={name} aria-current={path.startsWith(href) ? "page" : undefined} className={`relative grid size-10 place-items-center rounded-full transition hover:bg-surface ${path.startsWith(href) ? "text-brand-text" : "text-fg"}`}><Icon size={21} />{badge(count)}</Link>;
+  };
   return <>{item("/notifications", "Notifications", Bell, notifications.data)}{item("/messages", "Messages", Send, messages.data)}</>;
 }

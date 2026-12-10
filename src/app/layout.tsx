@@ -1,6 +1,18 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Figtree, Unbounded } from "next/font/google";
 import { TRPCProvider } from "@/trpc/react";
 import { AppShell } from "@/components/app-shell";
 import "./globals.css";
-export const metadata: Metadata = { title: "emberly — play together", description: "Your gaming community, all in one place." };
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="en"><body className="antialiased"><TRPCProvider><AppShell>{children}</AppShell></TRPCProvider></body></html>; }
+
+const unbounded = Unbounded({ subsets: ["latin"], weight: ["500", "700", "800"], variable: "--font-unbounded" });
+const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-figtree" });
+
+export const metadata: Metadata = { title: "emberly — play together", description: "Clips, chats and teammates for the games you love." };
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#15121e" }, { media: "(prefers-color-scheme: light)", color: "#f7f5fc" }] };
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // suppressHydrationWarning: next-themes sets the theme class before React hydrates.
+  return <html lang="en" className={`${unbounded.variable} ${figtree.variable}`} suppressHydrationWarning>
+    <body className="antialiased"><TRPCProvider><AppShell>{children}</AppShell></TRPCProvider></body>
+  </html>;
+}

@@ -1,13 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Heart, MessageCircle, Send, ExternalLink, Trash2 } from "lucide-react";
+import { Flame, MessageCircle, Send, ExternalLink, Trash2 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { Avatar, GameTag } from "@/components/ui";
 import { api } from "@/trpc/react";
 import { embedUrl, parseClipUrl, providerName } from "@/clip-url";
 
 type Clip = { id:string; title:string; url:string; likes:number; createdAt:Date; game:{name:string;slug:string}; user:{id:string;name:string|null;image:string|null}; _count:{comments:number}; likers?:{userId:string}[] };
+const when = (d: Date) => new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+
 export function ClipCard({ clip }: { clip: Clip }) {
   const [comment,setComment]=useState(""); const utils=api.useUtils();
   // Clips appear in the feed, the Top and profiles: refresh all of them.
@@ -22,5 +24,41 @@ export function ClipCard({ clip }: { clip: Clip }) {
   const parsed=parseClipUrl(clip.url);
   const embed=parsed&&host?embedUrl(parsed,host):null;
   const source=parsed?providerName[parsed.provider]:"source";
-  return <article className="group overflow-hidden rounded-[22px] border border-white/[.075] bg-[#11111a] shadow-[0_12px_42px_rgba(0,0,0,.18)] transition duration-300 hover:-translate-y-0.5 hover:border-violet-300/20 hover:shadow-[0_20px_55px_rgba(0,0,0,.3)]"><div className="relative aspect-video bg-black">{embed?<iframe src={embed} title={clip.title} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen className="absolute inset-0 size-full"/>:<div className="absolute inset-0 grid place-items-center text-center"><div>{parsed&&!host?null:<><div className="mb-2 text-sm text-zinc-400">This clip can’t be played here</div><a href={clip.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-violet-300">Watch on {source} <ExternalLink size={13}/></a></>}</div></div>}</div><div className="p-4 sm:p-5"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="truncate text-[15px] font-bold text-white sm:text-base">{clip.title}</h2><div className="mt-2.5 flex items-center gap-2"><Link href={`/profile/${clip.user.id}`} className="flex items-center gap-2"><Avatar name={clip.user.name} image={clip.user.image} size="size-7"/><span className="text-xs font-medium text-zinc-400 transition hover:text-white">{clip.user.name ?? "Player"}</span></Link><span className="text-zinc-700">/</span><span className="text-[11px] text-zinc-500">{new Date(clip.createdAt).toLocaleDateString()}</span></div></div><GameTag>{clip.game.name}</GameTag></div><div className="mt-4 flex items-center gap-2 border-t border-white/[.06] pt-3"><button onClick={()=>like.mutate({clipId:clip.id})} disabled={like.isPending} className={`flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition hover:bg-white/[.06] ${clip.likers?.length?"text-pink-400":"text-zinc-400"}`}><Heart size={16} fill={clip.likers?.length?"currentColor":"none"}/>{clip.likes}</button><button onClick={()=>setShowComments(!showComments)} aria-expanded={showComments} aria-label={`${clip._count.comments} comments`} className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs text-zinc-400 transition hover:bg-white/[.06]"><MessageCircle size={16}/>{clip._count.comments}</button><div className="ml-auto flex min-w-0 flex-1 items-center gap-2"><input value={comment} onChange={e=>setComment(e.target.value)} onKeyDown={e=>e.key==="Enter"&&comment.trim()&&addComment.mutate({clipId:clip.id,text:comment})} placeholder="Leave a comment..." className="h-9 min-w-0 flex-1 rounded-lg border border-white/[.07] bg-black/20 px-3 text-xs outline-none placeholder:text-zinc-600 focus:border-violet-400/40"/><button aria-label="Post comment" disabled={!comment.trim()||addComment.isPending} onClick={()=>addComment.mutate({clipId:clip.id,text:comment})} className="grid size-9 place-items-center rounded-lg bg-violet-500/15 text-violet-300 transition hover:bg-violet-500/25 disabled:opacity-40"><Send size={14}/></button></div></div>{showComments&&<div className="mt-3 space-y-3 border-t border-white/[.06] pt-3">{comments.isLoading?<p role="status" className="text-xs text-zinc-500">Loading comments…</p>:comments.isError?<p role="alert" className="text-xs text-rose-300">Could not load comments. <button onClick={()=>comments.refetch()} className="font-bold underline">Try again</button></p>:!comments.data?.length?<p className="text-xs text-zinc-500">No comments yet. Be the first!</p>:<ul className="space-y-3">{comments.data.map(c=><li key={c.id} className="flex gap-2.5"><Link href={`/profile/${c.user.id}`}><Avatar name={c.user.name} image={c.user.image} size="size-7"/></Link><div className="min-w-0 flex-1"><div className="flex items-center gap-2 text-[11px]"><Link href={`/profile/${c.user.id}`} className="font-bold text-zinc-300 hover:text-white">{c.user.name??"Player"}</Link><span className="text-zinc-600">{new Date(c.createdAt).toLocaleDateString()}</span></div><p className="break-words text-sm text-zinc-300">{c.text}</p></div>{c.user.id===me&&<button onClick={()=>deleteComment.mutate({id:c.id})} disabled={deleteComment.isPending} aria-label="Delete comment" className="grid size-8 shrink-0 place-items-center rounded-lg text-zinc-500 hover:bg-white/[.06] hover:text-rose-300"><Trash2 size={14}/></button>}</li>)}</ul>}</div>}</div></article>;
+  const liked=!!clip.likers?.length;
+  const send=()=>comment.trim()&&addComment.mutate({clipId:clip.id,text:comment});
+
+  return <article className="overflow-hidden rounded-[28px] bg-surface">
+    <header className="flex items-center gap-3 px-4 py-3">
+      <Link href={`/profile/${clip.user.id}`} className="flex min-w-0 items-center gap-2.5">
+        <Avatar name={clip.user.name} image={clip.user.image} size="size-10" />
+        <div className="min-w-0"><div className="truncate text-sm font-bold">{clip.user.name ?? "Player"}</div><div className="text-xs text-muted">{when(clip.createdAt)}</div></div>
+      </Link>
+      <span className="ml-auto"><GameTag>{clip.game.name}</GameTag></span>
+    </header>
+
+    <div className="relative mx-3 aspect-video overflow-hidden rounded-[20px] bg-black">
+      {embed?<iframe src={embed} title={clip.title} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen className="absolute inset-0 size-full"/>
+        :<div className="absolute inset-0 grid place-items-center text-center text-white">{parsed&&!host?null:<div><div className="mb-3 text-sm text-white/70">This clip can’t be played here</div><a href={clip.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-bold text-black">Watch on {source} <ExternalLink size={14}/></a></div>}</div>}
+    </div>
+
+    <div className="px-4 pb-4 pt-2">
+      <div className="-ml-2 flex items-center">
+        <button onClick={()=>like.mutate({clipId:clip.id})} disabled={like.isPending} aria-pressed={liked} aria-label={liked?"Remove flame":"Give a flame"} className={`grid size-11 place-items-center rounded-full transition active:scale-90 ${liked?"text-ember":"text-fg hover:text-ember"}`}><Flame size={26} fill={liked?"currentColor":"none"}/></button>
+        <button onClick={()=>setShowComments(!showComments)} aria-expanded={showComments} aria-label={`${clip._count.comments} comments`} className="grid size-11 place-items-center rounded-full text-fg transition hover:text-muted"><MessageCircle size={24}/></button>
+      </div>
+      <div className="text-sm font-bold">{clip.likes} {clip.likes===1?"like":"likes"}</div>
+      <h2 className="mt-1 text-[15px] leading-snug"><Link href={`/profile/${clip.user.id}`} className="mr-1.5 font-bold">{clip.user.name ?? "Player"}</Link>{clip.title}</h2>
+      {clip._count.comments>0&&!showComments&&<button onClick={()=>setShowComments(true)} className="mt-1 text-sm text-muted">View {clip._count.comments===1?"1 comment":`all ${clip._count.comments} comments`}</button>}
+
+      {showComments&&<div className="mt-3">{comments.isLoading?<p role="status" className="text-sm text-muted">Loading comments…</p>
+        :comments.isError?<p role="alert" className="text-sm text-danger">Could not load comments. <button onClick={()=>comments.refetch()} className="font-bold underline">Try again</button></p>
+        :!comments.data?.length?<p className="text-sm text-muted">No comments yet. Start the conversation.</p>
+        :<ul className="space-y-3">{comments.data.map(c=><li key={c.id} className="flex items-start gap-2.5"><Link href={`/profile/${c.user.id}`}><Avatar name={c.user.name} image={c.user.image} size="size-8"/></Link><div className="min-w-0 flex-1 rounded-[18px] rounded-tl-md bg-raised px-3.5 py-2"><div className="flex items-baseline gap-2 text-xs"><Link href={`/profile/${c.user.id}`} className="font-bold">{c.user.name??"Player"}</Link><span className="text-faint">{when(c.createdAt)}</span></div><p className="break-words text-sm">{c.text}</p></div>{c.user.id===me&&<button onClick={()=>deleteComment.mutate({id:c.id})} disabled={deleteComment.isPending} aria-label="Delete comment" className="grid size-8 shrink-0 place-items-center rounded-full text-faint hover:bg-raised hover:text-danger"><Trash2 size={14}/></button>}</li>)}</ul>}</div>}
+
+      <div className="mt-3 flex items-center gap-2">
+        <input value={comment} onChange={e=>setComment(e.target.value)} onKeyDown={e=>e.key==="Enter"&&send()} aria-label="Add a comment" placeholder="Add a comment…" className="h-11 min-w-0 flex-1 rounded-full bg-raised px-4 text-sm outline-none placeholder:text-faint focus:ring-2 focus:ring-brand"/>
+        <button aria-label="Post comment" disabled={!comment.trim()||addComment.isPending} onClick={send} className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-brand-fg transition hover:bg-brand-hover disabled:opacity-40"><Send size={17}/></button>
+      </div>
+    </div>
+  </article>;
 }

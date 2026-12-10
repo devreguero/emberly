@@ -31,39 +31,39 @@ export default function ChatPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastId, id]);
 
-  if (status === "unauthenticated") return <div className="py-24 text-center text-sm text-zinc-300"><Link href={`/login?callbackUrl=/messages/${id}`} className="font-bold text-violet-300 underline">Sign in</Link> to see this chat.</div>;
-  if (status === "loading" || chat.isLoading) return <div role="status" aria-label="Loading chat" className="mx-auto h-96 max-w-2xl animate-pulse rounded-2xl bg-white/[.03]" />;
-  if (chat.error?.data?.code === "NOT_FOUND") return <div className="py-24 text-center"><h1 className="text-xl font-bold">Chat not found</h1><Link href="/messages" className="mt-3 inline-block text-sm text-violet-300">Back to messages</Link></div>;
-  if (!chat.data) return <div role="alert" className="py-24 text-center text-sm text-zinc-300">Could not load this chat. <button onClick={() => chat.refetch()} className="font-bold text-violet-300 underline">Try again</button></div>;
+  if (status === "unauthenticated") return <div className="py-24 text-center text-sm text-fg"><Link href={`/login?callbackUrl=/messages/${id}`} className="font-bold text-brand-text underline">Sign in</Link> to see this chat.</div>;
+  if (status === "loading" || chat.isLoading) return <div role="status" aria-label="Loading chat" className="mx-auto h-96 max-w-2xl animate-pulse rounded-2xl bg-raised" />;
+  if (chat.error?.data?.code === "NOT_FOUND") return <div className="py-24 text-center"><h1 className="text-xl font-bold">Chat not found</h1><Link href="/messages" className="mt-3 inline-block text-sm text-brand-text">Back to messages</Link></div>;
+  if (!chat.data) return <div role="alert" className="py-24 text-center text-sm text-fg">Could not load this chat. <button onClick={() => chat.refetch()} className="font-bold text-brand-text underline">Try again</button></div>;
 
   const { other, blocked, messages } = chat.data;
   return <div className="mx-auto flex h-[calc(100dvh-68px-9rem)] max-w-2xl flex-col md:h-[calc(100dvh-68px-6rem)]">
-    <header className="flex items-center gap-3 border-b border-white/[.08] pb-3">
-      <Link href="/messages" aria-label="Back to messages" className="grid size-9 place-items-center rounded-lg text-zinc-400 hover:bg-white/[.06]"><ArrowLeft size={18} /></Link>
+    <header className="flex items-center gap-3 border-b border-line pb-3">
+      <Link href="/messages" aria-label="Back to messages" className="grid size-9 place-items-center rounded-lg text-muted hover:bg-raised"><ArrowLeft size={18} /></Link>
       <Link href={`/profile/${other.id}`} className="flex min-w-0 flex-1 items-center gap-2"><Avatar name={other.name} image={other.image} size="size-9" /><span className="truncate font-bold">{other.name ?? "Player"}</span></Link>
-      <button onClick={() => setMenu(!menu)} aria-expanded={menu} aria-label="Chat options" className="grid size-9 place-items-center rounded-lg text-zinc-400 hover:bg-white/[.06]"><MoreHorizontal size={18} /></button>
+      <button onClick={() => setMenu(!menu)} aria-expanded={menu} aria-label="Chat options" className="grid size-9 place-items-center rounded-lg text-muted hover:bg-raised"><MoreHorizontal size={18} /></button>
     </header>
-    {menu && <div className="border-b border-white/[.08] py-2"><SafetyActions userId={other.id} name={other.name ?? "this player"} blocked={blocked} onChange={() => chat.refetch()} /></div>}
+    {menu && <div className="border-b border-line py-2"><SafetyActions userId={other.id} name={other.name ?? "this player"} blocked={blocked} onChange={() => chat.refetch()} /></div>}
 
     <ol aria-label="Messages" aria-live="polite" className="flex-1 space-y-2 overflow-y-auto py-4">
-      {!messages.length && <li className="py-10 text-center text-sm text-zinc-500">Say hi to {other.name ?? "this player"} 👋</li>}
+      {!messages.length && <li className="py-10 text-center text-sm text-muted">Say hi to {other.name ?? "this player"} 👋</li>}
       {messages.map(m => {
         const mine = m.senderId === me;
         return <li key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-          <div className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-sm ${mine ? "rounded-br-md bg-violet-500 text-white" : "rounded-bl-md bg-white/[.07] text-zinc-100"}`}>
+          <div className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-sm ${mine ? "rounded-br-md bg-brand text-brand-fg text-fg" : "rounded-bl-md bg-raised text-fg"}`}>
             <p className="whitespace-pre-wrap break-words">{m.text}</p>
-            <time dateTime={new Date(m.createdAt).toISOString()} className={`mt-0.5 block text-right text-[10px] ${mine ? "text-violet-100/70" : "text-zinc-500"}`}>{new Date(m.createdAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</time>
+            <time dateTime={new Date(m.createdAt).toISOString()} className={`mt-0.5 block text-right text-[10px] ${mine ? "text-brand-text/70" : "text-muted"}`}>{new Date(m.createdAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</time>
           </div>
         </li>;
       })}
       <div ref={bottom} />
     </ol>
 
-    {blocked ? <p role="status" className="border-t border-white/[.08] py-4 text-center text-xs text-zinc-500">You can’t send messages in this chat.</p> :
-      <form onSubmit={e => { e.preventDefault(); if (text.trim()) send.mutate({ conversationId: id, text }); }} className="flex items-end gap-2 border-t border-white/[.08] pt-3">
-        <textarea aria-label="Message" rows={1} maxLength={1000} value={text} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} placeholder="Message…" className="max-h-32 min-h-11 flex-1 resize-none rounded-xl border border-white/10 bg-black/20 px-3.5 py-2.5 text-sm outline-none focus:border-violet-400/50" />
-        <button aria-label="Send" disabled={!text.trim() || send.isPending} className="grid size-11 place-items-center rounded-xl bg-violet-500 text-white hover:bg-violet-400 disabled:opacity-40"><Send size={17} /></button>
+    {blocked ? <p role="status" className="border-t border-line py-4 text-center text-xs text-muted">You can’t send messages in this chat.</p> :
+      <form onSubmit={e => { e.preventDefault(); if (text.trim()) send.mutate({ conversationId: id, text }); }} className="flex items-end gap-2 border-t border-line pt-3">
+        <textarea aria-label="Message" rows={1} maxLength={1000} value={text} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} placeholder="Message…" className="max-h-32 min-h-11 flex-1 resize-none rounded-full border border-line bg-raised px-3.5 py-2.5 text-sm outline-none focus:border-brand" />
+        <button aria-label="Send" disabled={!text.trim() || send.isPending} className="grid size-11 place-items-center rounded-xl bg-brand text-brand-fg hover:bg-brand-hover disabled:opacity-40"><Send size={17} /></button>
       </form>}
-    {send.error && <p role="alert" className="pt-2 text-xs text-rose-300">{send.error.data?.code === "FORBIDDEN" ? send.error.message : "Could not send. Please try again."}</p>}
+    {send.error && <p role="alert" className="pt-2 text-xs text-danger">{send.error.data?.code === "FORBIDDEN" ? send.error.message : "Could not send. Please try again."}</p>}
   </div>;
 }

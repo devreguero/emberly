@@ -5,6 +5,7 @@ import { createTRPCReact } from "@trpc/react-query";
 import { useState } from "react";
 import superjson from "superjson";
 import { SessionProvider } from "next-auth/react";
+import { ThemeProvider } from "next-themes";
 import type { AppRouter } from "@/server/api/routers";
 
 export const api = createTRPCReact<AppRouter>();
@@ -18,5 +19,5 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
     } }),
   }));
   const [trpcClient] = useState(() => api.createClient({ links: [httpBatchLink({ url: "/api/trpc", transformer: superjson })] }));
-  return <SessionProvider><api.Provider client={trpcClient} queryClient={queryClient}><QueryClientProvider client={queryClient}>{children}</QueryClientProvider></api.Provider></SessionProvider>;
+  return <ThemeProvider attribute="class" defaultTheme="dark" themes={["light", "dark"]} enableSystem disableTransitionOnChange><SessionProvider><api.Provider client={trpcClient} queryClient={queryClient}><QueryClientProvider client={queryClient}>{children}</QueryClientProvider></api.Provider></SessionProvider></ThemeProvider>;
 }
