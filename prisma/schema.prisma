@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  emailVerified DateTime?
+  name          String?
+  image         String?
+  bio           String?
+  createdAt     DateTime       @default(now())
+  accounts      Account[]
+  sessions      Session[]
+  games         UserGame[]
+  clips         Clip[]
+  comments      Comment[]
+  likes         ClipLike[]
+  following     Follow[]       @relation("following")
+  followers     Follow[]       @relation("followers")
+}
+
+model Game {
+  id        String         @id @default(cuid())
+  name      String         @unique
+  slug      String         @unique
+  users     UserGame[]
+  clips     Clip[]
+  discords  DiscordServer[]
+}
+
+model UserGame {
+  userId   String
+  gameId   String
+  level    String?
+  platform String?
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game     Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  @@id([userId, gameId])
+}
+
+model Clip {
+  id        String      @id @default(cuid())
+  title     String
+  url       String
+  gameId    String
+  userId    String
+  likes     Int         @default(0)
+  createdAt DateTime    @default(now())
+  game      Game        @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comments  Comment[]
+  likers    ClipLike[]
+  @@index([createdAt])
+}
+
+model ClipLike {
+  userId String
+  clipId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clip   Clip   @relation(fields: [clipId], references: [id], onDelete: Cascade)
+  @@id([userId, clipId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  text      String
+  clipId    String
+  userId    String
+  createdAt DateTime @default(now())
+  clip      Clip     @relation(fields: [clipId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model DiscordServer {
+  id        String   @id @default(cuid())
+  name      String
+  url       String
+  gameId    String
+  members   Int?
+  createdAt DateTime @default(now())
+  game      Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+}
+
+model Follow {
+  followerId String
+  followingId String
+  follower   User @relation("following", fields: [followerId], references: [id], onDelete: Cascade)
+  following  User @relation("followers", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@id([followerId, followingId])
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([sessionToken])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  @@id([identifier, token])
+}

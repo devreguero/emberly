@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --surface: #11111a;
+  --surface-raised: #171721;
+  --accent: #a78bfa;
+}
+
+* { box-sizing: border-box; }
+html { min-height: 100%; background: #09090f; }
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: #09090f;
+  color: #f4f4f5;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: rgb(139 92 246 / 35%); color: white; }
+
+.app-background {
+  background-image:
+    radial-gradient(ellipse at 50% -18rem, rgb(91 33 182 / 13%), transparent 58rem),
+    radial-gradient(ellipse at 100% 55%, rgb(29 78 216 / 4%), transparent 40rem);
+}
+
+.brand-mark {
+  background: linear-gradient(140deg, #8b5cf6 5%, #6366f1 55%, #3b82f6 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%);
+}
+
+input, select, button { font: inherit; }
+button, a, select { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid rgb(167 139 250 / 80%); outline-offset: 3px; }
