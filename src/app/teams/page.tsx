@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Plus, Swords, Users } from "lucide-react";
 import { api } from "@/trpc/react";
-import { Avatar, GameTag, PageTitle, SelectGame } from "@/components/ui";
+import { Avatar, GameTag, PageTitle } from "@/components/ui";
+import { GameSelect } from "@/components/game-select";
 import { PLATFORMS, REGIONS } from "@/team-options";
 
 type Platform = (typeof PLATFORMS)[number];
@@ -32,7 +33,7 @@ export default function TeamsPage() {
     {creating && <CreatePost games={games.data ?? []} onDone={id => router.push(`/teams/${id}`)} />}
 
     <div role="group" aria-label="Filters" className="mb-5 grid gap-2 sm:grid-cols-3">
-      <SelectGame games={games.data ?? []} value={game} onChange={setGame} />
+      <GameSelect games={games.data ?? []} value={game} onChange={setGame} />
       <select aria-label="Filter by platform" value={platform} onChange={e => setPlatform(e.target.value as Platform | "")} className={select}><option value="">All platforms</option>{PLATFORMS.map(p => <option key={p}>{p}</option>)}</select>
       <select aria-label="Filter by region" value={region} onChange={e => setRegion(e.target.value as Region | "")} className={select}><option value="">All regions</option>{REGIONS.map(r => <option key={r}>{r}</option>)}</select>
     </div>

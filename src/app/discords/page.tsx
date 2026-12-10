@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { ExternalLink, Plus, Search, Trash2, Users } from "lucide-react";
 import { api } from "@/trpc/react";
-import { GameTag, PageTitle, SelectGame } from "@/components/ui";
+import { GameTag, PageTitle } from "@/components/ui";
+import { GameSelect } from "@/components/game-select";
 
 const field = "h-11 rounded-full border border-line bg-raised px-3 text-sm outline-none focus:border-brand";
 
@@ -23,7 +24,7 @@ export default function DiscordsPage() {
 
   return <>
     <PageTitle title="Your next server." description="Discover Discord communities for your favorite games.">
-      <SelectGame games={games.data ?? []} value={filter} onChange={setFilter} />
+      <GameSelect games={games.data ?? []} value={filter} onChange={setFilter} />
       <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex h-11 items-center gap-2 rounded-full bg-brand text-brand-fg px-4 text-sm font-bold hover:bg-brand-hover press btn-primary"><Plus size={16} /><span className="hidden sm:inline">Submit server</span></button>
     </PageTitle>
 

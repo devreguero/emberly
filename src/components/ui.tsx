@@ -17,8 +17,14 @@ export function GameIcon({ slug, name, className = "size-6 rounded-full" }: { sl
 
 export function GameTag({ children, slug }: { children: React.ReactNode; slug?: string }) { return <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand/10 py-1 pr-3 text-xs font-bold text-brand-text ${slug ? "pl-1" : "pl-3"}`}>{slug && <GameIcon slug={slug} name={String(children)} className="size-5 rounded-full" />}{children}</span>; }
 export function Avatar({ name, image, size="size-9" }: { name?: string | null; image?: string | null; size?: string }) { return <img src={image ?? `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(name ?? "player")}`} alt={name ?? "Player"} className={`${size} shrink-0 rounded-full bg-raised object-cover`} />; }
+/** The profile banner: the player's avatar blurred under a purple tint (until custom banners exist). */
+export function ProfileBanner({ name, image, className = "" }: { name?: string | null; image?: string | null; className?: string }) {
+  return <div aria-hidden className={cn("relative overflow-hidden bg-brand", className)}>
+    <img src={image ?? `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(name ?? "player")}`} alt="" className="absolute inset-0 size-full scale-125 object-cover opacity-60 blur-2xl" />
+    <div className="absolute inset-0 bg-brand/45 mix-blend-multiply" />
+  </div>;
+}
 export function PageTitle({ title, description, children }: { title: string; description: string; children?: React.ReactNode }) { return <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><h1 className="text-[1.9rem] font-extrabold leading-[1.05] tracking-[-.035em] sm:text-[2.3rem]">{title}</h1><p className="mt-1.5 max-w-lg text-sm text-muted">{description}</p></div>{children&&<div className="flex shrink-0 flex-wrap gap-2">{children}</div>}</div>; }
-export function SelectGame({ games, value, onChange }: { games: {slug:string;name:string}[]; value:string; onChange:(v:string)=>void }) { return <select aria-label="Filter by game" value={value} onChange={e=>onChange(e.target.value)} className="h-11 min-w-36 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-fg outline-none transition focus:border-brand"><option value="">All games</option>{games.map(g=><option key={g.slug} value={g.slug}>{g.name}</option>)}</select>; }
 
 /** Latest | Top switch at the top of the feed. */
 export function FeedTabs({ active }: { active: "latest" | "top" }) {

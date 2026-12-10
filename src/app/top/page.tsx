@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Trophy } from "lucide-react";
 import { ClipCard } from "@/components/clip-card";
-import { FeedTabs, GameIcon, PageTitle, SelectGame } from "@/components/ui";
+import { FeedTabs, GameIcon, PageTitle } from "@/components/ui";
+import { GameSelect } from "@/components/game-select";
 import { api } from "@/trpc/react";
 
 export default function TopPage() {
@@ -17,7 +18,7 @@ export default function TopPage() {
     <div className="mb-5"><FeedTabs active="top" /></div>
     <PageTitle title="Best plays of the week" description="The 5 most liked clips of each game, posted this week." />
     <div className="mb-6 flex flex-wrap items-center gap-2">
-      <SelectGame games={games.data ?? []} value={game} onChange={setGame} />
+      <GameSelect games={games.data ?? []} value={game} onChange={setGame} />
       <div role="group" aria-label="Week" className="flex rounded-full bg-surface p-1">
         {(["current", "previous"] as const).map(w => <button key={w} onClick={() => setWeek(w)} aria-pressed={week === w} className={`h-9 rounded-full px-4 text-sm font-bold transition ${week === w ? "bg-fg text-bg" : "text-muted hover:text-fg"} press`}>{w === "current" ? "This week" : "Last week"}</button>)}
       </div>

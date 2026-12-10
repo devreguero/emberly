@@ -137,6 +137,8 @@ button, a, select { -webkit-tap-highlight-color: transparent; }
   .story:hover .story-ring { transform: scale(1.07); animation: ring-spin 1.4s linear infinite; }
 }
 @keyframes bell-ring { 0%,100% { transform: rotate(0); } 20% { transform: rotate(16deg); } 40% { transform: rotate(-13deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+@keyframes dropdown-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+.dropdown-in { animation: dropdown-in .18s cubic-bezier(.2,.9,.3,1.2); transform-origin: top left; }
 @keyframes ring-spin { to { --ring-angle: 570deg; } }
 @keyframes flame-wiggle { 0%,100% { transform: rotate(0) scale(1); } 30% { transform: rotate(-12deg) scale(1.15); } 60% { transform: rotate(9deg) scale(1.1); } }
 

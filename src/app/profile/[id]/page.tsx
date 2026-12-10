@@ -7,7 +7,7 @@ import { useSession } from "next-auth/react";
 import { Check, Clapperboard, Flame, MessageCircle, MoreHorizontal, Pencil, Plus, Settings, Share2, UserPlus, Users } from "lucide-react";
 import { SafetyActions } from "@/components/safety-actions";
 import { api } from "@/trpc/react";
-import { Avatar, GameTag } from "@/components/ui";
+import { Avatar, GameTag, ProfileBanner } from "@/components/ui";
 import { ClipCard } from "@/components/clip-card";
 
 type List = "followers" | "following";
@@ -45,10 +45,7 @@ export default function ProfilePage() {
   return <div className="mx-auto max-w-[620px]">
     <section className="text-center">
       {/* Cover: the player's own avatar, blurred and tinted purple. */}
-      <div className="relative -mx-4 -mt-2 h-44 overflow-hidden rounded-b-[36px] bg-brand sm:mx-0 sm:mt-0 sm:h-52 sm:rounded-[36px]">
-        <img src={p.image ?? `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(p.name ?? "player")}`} alt="" className="absolute inset-0 size-full scale-125 object-cover opacity-60 blur-2xl" />
-        <div className="absolute inset-0 bg-brand/45 mix-blend-multiply" />
-      </div>
+      <ProfileBanner name={p.name} image={p.image} className="-mx-4 -mt-2 h-44 rounded-b-[36px] sm:mx-0 sm:mt-0 sm:h-52 sm:rounded-[36px]" />
 
       <div className="relative -mt-12 flex items-end justify-center gap-6">
         <button onClick={share} aria-label="Copy profile link" title="Copy profile link" className={`${circle} mb-1`}>{copied ? <Check size={19} className="text-success" /> : <Share2 size={19} />}</button>
