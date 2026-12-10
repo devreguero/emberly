@@ -46,11 +46,7 @@ export default function ExplorePage() {
               {/* The player's banner fills the card and fades into it, so text stays readable. */}
               <ProfileBanner name={u.name} image={u.image} game={u.games[0]?.game.slug} className="absolute inset-0 opacity-55" />
               <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-transparent from-15% via-surface/55 via-45% to-surface to-75%" />
-              {/* Frosted pill over the banner: readable on any photo, in both themes. */}
-              <button onClick={() => follow.mutate({ userId: u.id })} disabled={follow.isPending} aria-pressed={following} aria-label={following ? `Unfollow ${u.name ?? "player"}` : `Follow ${u.name ?? "player"}`}
-                className={`press absolute right-2.5 top-2.5 z-10 flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-bold ring-1 backdrop-blur-md transition disabled:opacity-60 ${following ? "bg-white text-black ring-white" : "bg-black/45 text-white ring-white/25 hover:bg-brand hover:ring-brand"}`}>
-                {following ? <><Check size={13} strokeWidth={3} />Following</> : <><Plus size={14} strokeWidth={3} />Follow</>}
-              </button>
+              <FollowButton following={following} name={u.name ?? "player"} onToggle={() => follow.mutateAsync({ userId: u.id })} />
               <div className="relative p-3.5 pt-12 sm:p-4 sm:pt-12">
                 <Link href={`/profile/${u.id}`} className="inline-block rounded-full border-[3px] border-surface"><Avatar name={u.name} image={u.image} size="size-12" /></Link>
                 <Link href={`/profile/${u.id}`} className="mt-2 block truncate text-[15px] font-extrabold tracking-tight hover:text-brand-text">{u.name ?? "Player"}</Link>
@@ -89,4 +85,22 @@ function ForYou() {
         <button onClick={() => follow.mutate({ userId: u.id })} disabled={follow.isPending} className="press btn-primary mt-3 h-9 w-full rounded-full bg-brand text-xs font-bold text-brand-fg hover:bg-brand-hover disabled:opacity-60">Follow</button>
       </li>)}</ul>}
   </section>;
+}
+
+/** Round frosted "+" over the banner. Flips at once (optimistic): the + spins away into a tick. Reverts if the request fails. */
+function FollowButton({ following, name, onToggle }: { following: boolean; name: string; onToggle: () => Promise<unknown> }) {
+  const [on, setOn] = useState(following);
+  const [busy, setBusy] = useState(false);
+  const [pop, setPop] = useState(false); // animate only when the user taps, not on load
+  useEffect(() => setOn(following), [following]);
+  const toggle = async () => {
+    if (busy) return;
+    setPop(!on); setOn(!on); setBusy(true);
+    try { await onToggle(); } catch { setOn(on); } finally { setBusy(false); }
+  };
+  return <button onClick={toggle} aria-pressed={on} aria-label={on ? `Unfollow ${name}` : `Follow ${name}`} title={on ? "Following" : "Follow"}
+    className={`${pop ? "follow-pop" : ""} press absolute right-2.5 top-2.5 z-10 grid size-9 place-items-center rounded-full ring-1 backdrop-blur-md transition-colors duration-300 ${on ? "bg-brand text-brand-fg ring-brand" : "bg-black/45 text-white ring-white/25 hover:bg-black/65"}`}>
+    <Plus size={18} strokeWidth={3} className={`absolute transition-all duration-300 ${on ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"}`} />
+    <Check size={18} strokeWidth={3} className={`absolute transition-all duration-300 ${on ? `${pop ? "follow-tick" : ""} scale-100 opacity-100` : "-rotate-90 scale-0 opacity-0"}`} />
+  </button>;
 }
