@@ -50,7 +50,9 @@ export default function FeedPage() {
     </form>}
 
     <div className="mx-auto grid max-w-3xl gap-5">
-      {feed.isLoading ? <div className="h-72 animate-pulse rounded-[22px] border border-white/[.04] bg-white/[.025]" /> : feed.data?.length ? feed.data.map(clip => <ClipCard key={clip.id} clip={clip} />) :
+      {feed.isLoading ? <div role="status" aria-label="Loading clips" className="h-72 animate-pulse rounded-[22px] border border-white/[.04] bg-white/[.025]" />
+        : feed.isError ? <div role="alert" className="rounded-[22px] border border-rose-400/20 bg-rose-400/[.04] px-6 py-12 text-center text-sm text-zinc-300">Could not load clips. <button onClick={() => feed.refetch()} className="font-bold text-violet-300 underline">Try again</button></div>
+        : feed.data?.length ? feed.data.map(clip => <ClipCard key={clip.id} clip={clip} />) :
         <div className="rounded-[22px] border border-dashed border-white/[.11] bg-white/[.015] px-6 py-16 text-center sm:py-20">
           <div className="mx-auto mb-4 grid size-12 place-items-center rounded-2xl border border-violet-300/[.13] bg-violet-400/[.07] text-violet-300"><Sparkles size={21} /></div>
           <h2 className="text-lg font-bold tracking-tight">It is quiet out here</h2>

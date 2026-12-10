@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
+import { parseClipUrl } from "@/clip-url";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "@/server/api/trpc";
 
 export const appRouter = createTRPCRouter({
@@ -9,8 +10,7 @@ export const appRouter = createTRPCRouter({
     create: protectedProcedure.input(z.object({ title: z.string().trim().min(3).max(120), url: z.string().url(), game: z.string().min(1) })).mutation(async ({ ctx, input }) => {
       const game = await ctx.db.game.findUnique({ where: { slug: input.game } });
       if (!game) throw new TRPCError({ code: "NOT_FOUND", message: "Choose a valid game." });
-      const host = new URL(input.url).hostname.replace(/^www\./, "");
-      if (!["youtube.com", "youtu.be", "twitch.tv", "kick.com"].some((domain) => host === domain || host.endsWith(`.${domain}`))) throw new TRPCError({ code: "BAD_REQUEST", message: "Use a YouTube, Twitch, or Kick link." });
+      if (!parseClipUrl(input.url)) throw new TRPCError({ code: "BAD_REQUEST", message: "Use a YouTube video, Twitch clip/video/channel, or Kick channel/clip link." });
       return ctx.db.clip.create({ data: { title: input.title, url: input.url, gameId: game.id, userId: ctx.userId }, include: { game: true, user: true, _count: { select: { comments: true } }, likers: true } });
     }),
     like: protectedProcedure.input(z.object({ clipId: z.string() })).mutation(async ({ ctx, input }) => {
