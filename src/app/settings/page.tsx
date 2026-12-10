@@ -223,8 +223,8 @@ function AppearanceSection() {
   const [mounted, setMounted] = useState(false); useEffect(() => setMounted(true), []);
   const options = [
     { id: "light", label: "Light", icon: Sun, bg: "#f1eff6", card: "#ffffff", line: "#e3ddf0" },
-    { id: "dark", label: "Dark", icon: Moon, bg: "#15121e", card: "#1d1929", line: "#332d45" },
-    { id: "system", label: "Device", icon: Monitor, bg: "linear-gradient(90deg,#f1eff6 50%,#15121e 50%)", card: "transparent", line: "#8b84a0" },
+    { id: "dark", label: "Dark", icon: Moon, bg: "#000000", card: "#110d18", line: "#2b2338" },
+    { id: "system", label: "Device", icon: Monitor, bg: "linear-gradient(90deg,#f1eff6 50%,#000000 50%)", card: "transparent", line: "#8b84a0" },
   ] as const;
   return <div>
     <p className="mb-5 text-sm text-muted">Choose how Emberly looks. Device follows your phone or computer setting.</p>
@@ -235,7 +235,7 @@ function AppearanceSection() {
           className={`press rounded-[22px] border-2 p-2 text-left transition ${active ? "border-brand" : "border-line hover:border-brand/40"}`}>
           <span aria-hidden className="block h-24 overflow-hidden rounded-[16px] p-2.5" style={{ background: o.bg }}>
             <span className="block h-full rounded-[10px] border p-2" style={{ background: o.card, borderColor: o.line }}>
-              <span className="mb-1.5 block h-2 w-10 rounded-full bg-[#7c3aed]" />
+              <span className="mb-1.5 block h-2 w-10 rounded-full bg-[#8b2cf5]" />
               <span className="mb-1 block h-1.5 w-full rounded-full" style={{ background: o.line }} />
               <span className="block h-1.5 w-2/3 rounded-full" style={{ background: o.line }} />
             </span>

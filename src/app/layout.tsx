@@ -8,7 +8,7 @@ const unbounded = Unbounded({ subsets: ["latin"], weight: ["500", "700", "800"],
 const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-figtree" });
 
 export const metadata: Metadata = { title: "emberly — play together", description: "Clips, chats and teammates for the games you love." };
-export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#15121e" }, { media: "(prefers-color-scheme: light)", color: "#f7f5fc" }] };
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#000000" }, { media: "(prefers-color-scheme: light)", color: "#f1eff6" }] };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // suppressHydrationWarning: next-themes sets the theme class before React hydrates.

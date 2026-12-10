@@ -32,17 +32,18 @@
 :root,
 .dark {
   color-scheme: dark;
-  --rail: #0e0c15;
-  --bg: #15121e;
-  --surface: #1d1929;
-  --raised: #272235;
-  --line: #332d45;
-  --fg: #f4f1fa;
-  --muted: #a69fba;
-  --faint: #6f6884;
-  --brand: #7c3aed;
-  --brand-hover: #8b5cf6;
-  --brand-text: #c4b5fd;
+  --rail: #000000;
+  --bg: #000000;
+  --surface: #110d18;
+  --raised: #1c1626;
+  --line: #2b2338;
+  --fg: #f6f2fc;
+  --muted: #a69cbc;
+  --faint: #6c6382;
+  --brand: #8b2cf5;
+  --brand-hover: #9d4bff;
+  --brand-text: #cfa8ff;
+  --brand-gradient: linear-gradient(135deg, #b24cff 0%, #8b2cf5 50%, #6419e6 100%);
   --heart: #ff3b5c;
   --ember: #a855f7;
   --danger: #fda4af;
@@ -59,9 +60,10 @@
   --fg: #16121f;
   --muted: #6a6380;
   --faint: #9b94ae;
-  --brand: #7c3aed;
-  --brand-hover: #6d28d9;
-  --brand-text: #6d28d9;
+  --brand: #8b2cf5;
+  --brand-hover: #7a1fe6;
+  --brand-text: #7419e0;
+  --brand-gradient: linear-gradient(135deg, #a93cff 0%, #8b2cf5 50%, #6419e6 100%);
   --heart: #e11d48;
   --ember: #7c3aed;
   --danger: #be123c;
@@ -85,9 +87,13 @@ input, select, button, textarea { font: inherit; }
 button, a, select { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--brand-text); outline-offset: 2px; }
 
+/* Filled purple has depth: a diagonal gradient plus a soft inner highlight. */
+.bg-brand { background-image: var(--brand-gradient); box-shadow: inset 0 1px 0 rgb(255 255 255 / .18); }
+@media (hover: hover) { .bg-brand.hover\:bg-brand-hover:hover { filter: brightness(1.12) saturate(1.05); } }
+
 /* Game "stories": gradient ring like Instagram, Snapchat yellow when picked. */
 @property --ring-angle { syntax: "<angle>"; initial-value: 210deg; inherits: false; }
-.story-ring { background: conic-gradient(from var(--ring-angle), var(--brand), #c084fc, var(--brand)); transition: transform .3s cubic-bezier(.2,.9,.3,1.4); }
+.story-ring { background: conic-gradient(from var(--ring-angle), #6419e6, #b24cff, #e879f9, #8b2cf5, #6419e6); transition: transform .3s cubic-bezier(.2,.9,.3,1.4); }
 .story-ring[data-active="true"] { background: var(--color-spark); }
 
 /* Flame "like": big burst over the video + a pop on the button. */
