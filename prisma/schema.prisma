@@ -8,39 +8,43 @@ datasource db {
 }
 
 model User {
-  id            String               @id @default(cuid())
-  email         String               @unique
-  emailVerified DateTime?
-  passwordHash  String?
-  name          String?
-  image         String?
-  bio           String?
-  createdAt     DateTime             @default(now())
-  accounts      Account[]
-  sessions      Session[]
-  games         UserGame[]
-  clips         Clip[]
-  comments      Comment[]
-  likes         ClipLike[]
-  following     Follow[]             @relation("following")
-  followers     Follow[]             @relation("followers")
-  conversations ConversationMember[]
-  messages      Message[]
-  blocking      Block[]              @relation("blocker")
-  blockedBy     Block[]              @relation("blocked")
-  reportsMade   Report[]             @relation("reporter")
-  reportsAbout  Report[]             @relation("reported")
-  notifications Notification[]       @relation("recipient")
-  notified      Notification[]       @relation("actor")
+  id             String               @id @default(cuid())
+  email          String               @unique
+  emailVerified  DateTime?
+  passwordHash   String?
+  name           String?
+  image          String?
+  bio            String?
+  createdAt      DateTime             @default(now())
+  accounts       Account[]
+  sessions       Session[]
+  games          UserGame[]
+  clips          Clip[]
+  comments       Comment[]
+  likes          ClipLike[]
+  following      Follow[]             @relation("following")
+  followers      Follow[]             @relation("followers")
+  conversations  ConversationMember[]
+  messages       Message[]
+  blocking       Block[]              @relation("blocker")
+  blockedBy      Block[]              @relation("blocked")
+  reportsMade    Report[]             @relation("reporter")
+  reportsAbout   Report[]             @relation("reported")
+  notifications  Notification[]       @relation("recipient")
+  notified       Notification[]       @relation("actor")
+  teamPosts      TeamPost[]
+  teamRequests   TeamMember[]
+  discordServers DiscordServer[]
 }
 
 model Game {
-  id       String          @id @default(cuid())
-  name     String          @unique
-  slug     String          @unique
-  users    UserGame[]
-  clips    Clip[]
-  discords DiscordServer[]
+  id        String          @id @default(cuid())
+  name      String          @unique
+  slug      String          @unique
+  users     UserGame[]
+  clips     Clip[]
+  discords  DiscordServer[]
+  teamPosts TeamPost[]
 }
 
 model UserGame {
@@ -91,13 +95,15 @@ model Comment {
 }
 
 model DiscordServer {
-  id        String   @id @default(cuid())
-  name      String
-  url       String
-  gameId    String
-  members   Int?
-  createdAt DateTime @default(now())
-  game      Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  id            String   @id @default(cuid())
+  name          String
+  url           String   @unique
+  gameId        String
+  submittedById String?
+  members       Int?
+  createdAt     DateTime @default(now())
+  game          Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  submittedBy   User?    @relation(fields: [submittedById], references: [id], onDelete: SetNull)
 }
 
 model Follow {
@@ -203,18 +209,55 @@ model Report {
   @@index([status, createdAt])
 }
 
-// type: "follow" | "like" | "comment" | "top"
+// type: "follow" | "like" | "comment" | "top" | "team_request" | "team_accepted"
 model Notification {
-  id        String    @id @default(cuid())
-  userId    String
-  type      String
-  actorId   String?
-  clipId    String?
-  createdAt DateTime  @default(now())
-  readAt    DateTime?
-  user      User      @relation("recipient", fields: [userId], references: [id], onDelete: Cascade)
-  actor     User?     @relation("actor", fields: [actorId], references: [id], onDelete: Cascade)
-  clip      Clip?     @relation(fields: [clipId], references: [id], onDelete: Cascade)
+  id         String    @id @default(cuid())
+  userId     String
+  type       String
+  actorId    String?
+  clipId     String?
+  teamPostId String?
+  createdAt  DateTime  @default(now())
+  readAt     DateTime?
+  user       User      @relation("recipient", fields: [userId], references: [id], onDelete: Cascade)
+  actor      User?     @relation("actor", fields: [actorId], references: [id], onDelete: Cascade)
+  clip       Clip?     @relation(fields: [clipId], references: [id], onDelete: Cascade)
+  teamPost   TeamPost? @relation(fields: [teamPostId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+}
+
+// "Looking for group" post. Free slots = slots - accepted members. Expires 7 days after creation.
+model TeamPost {
+  id            String         @id @default(cuid())
+  authorId      String
+  gameId        String
+  title         String
+  description   String?
+  platform      String?
+  region        String?
+  rank          String?
+  slots         Int
+  status        String         @default("open")
+  createdAt     DateTime       @default(now())
+  expiresAt     DateTime
+  author        User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  game          Game           @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  members       TeamMember[]
+  notifications Notification[]
+
+  @@index([gameId, status, expiresAt])
+}
+
+// status: "pending" | "accepted" | "declined"
+model TeamMember {
+  postId    String
+  userId    String
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
+  post      TeamPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId])
+  @@index([userId])
 }

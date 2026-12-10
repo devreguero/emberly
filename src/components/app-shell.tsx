@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Compass, Gamepad2, LogIn, MessageCircle, Send, Trophy, UserRound, Zap } from "lucide-react";
+import { Bell, Compass, Gamepad2, LogIn, MessageCircle, Send, Swords, Trophy, UserRound, Zap } from "lucide-react";
 import { api } from "@/trpc/react";
 import { signOut, useSession } from "next-auth/react";
 
@@ -10,6 +10,7 @@ const links = [
   { href: "/", label: "Feed", icon: Zap },
   { href: "/top", label: "Top", icon: Trophy },
   { href: "/explore", label: "Explore", icon: Compass },
+  { href: "/teams", label: "Teams", icon: Swords },
   { href: "/discords", label: "Discords", icon: MessageCircle },
 ];
 
@@ -30,7 +31,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <nav aria-label="Main navigation" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 rounded-2xl border border-white/[.06] bg-white/[.025] p-1 md:flex">
             {links.map(({ href, label, icon: Icon }) => {
-              const active = path === href;
+              const active = href === "/" ? path === "/" : path.startsWith(href);
               return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`flex items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold transition-colors ${active ? "bg-white/[.09] text-white shadow-sm" : "text-zinc-500 hover:bg-white/[.05] hover:text-zinc-200"}`}>
                 <Icon size={15} className={active ? "text-violet-300" : ""} />{label}
               </Link>;
@@ -57,9 +58,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="relative">{children}</div>
       </main>
 
-      <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-white/[.08] bg-[#0b0b12]/90 px-2 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur-2xl md:hidden">
+      <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-white/[.08] bg-[#0b0b12]/90 px-2 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur-2xl md:hidden">
         {links.map(({ href, label, icon: Icon }) => {
-          const active = path === href;
+          const active = href === "/" ? path === "/" : path.startsWith(href);
           return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-semibold transition ${active ? "text-violet-300" : "text-zinc-500"}`}>
             <Icon size={19} strokeWidth={active ? 2.4 : 1.8} />{label}
           </Link>;

@@ -64,3 +64,16 @@ export function weekRange(now: Date, offset = 0) {
   const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - ((now.getUTCDay() + 6) % 7) + offset * 7));
   return { start, end: new Date(start.getTime() + 7 * 86_400_000) };
 }
+
+/** Discord invite → normalized `https://discord.gg/<code>`, or null if it isn't one. */
+export function parseDiscordInvite(raw: string): string | null {
+  let url: URL;
+  try { url = new URL(raw.trim()); } catch { return null; }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+  const host = url.hostname.toLowerCase().replace(/^www\./, "");
+  const parts = url.pathname.split("/").filter(Boolean);
+  const code = host === "discord.gg" && parts.length === 1 ? parts[0]
+    : (host === "discord.com" || host === "discordapp.com") && parts[0] === "invite" && parts.length === 2 ? parts[1]
+    : null;
+  return code && /^[\w-]{2,32}$/.test(code) ? `https://discord.gg/${code}` : null;
+}

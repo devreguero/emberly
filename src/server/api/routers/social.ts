@@ -18,12 +18,12 @@ export async function blockedIds(db: Db, me: string | undefined) {
   return rows.map((r) => (r.blockerId === me ? r.blockedId : r.blockerId));
 }
 
-type NotificationType = "follow" | "like" | "comment" | "top";
-export async function notify(db: Db, n: { userId: string; type: NotificationType; actorId?: string; clipId?: string }) {
+type NotificationType = "follow" | "like" | "comment" | "top" | "team_request" | "team_accepted";
+export async function notify(db: Db, n: { userId: string; type: NotificationType; actorId?: string; clipId?: string; teamPostId?: string }) {
   if (n.actorId === n.userId) return;
   if (n.actorId && (await isBlocked(db, n.userId, n.actorId))) return;
-  // Follow/like/top: one notification per actor+target, so toggling doesn't spam.
-  if (n.type !== "comment" && (await db.notification.count({ where: { userId: n.userId, type: n.type, actorId: n.actorId ?? null, clipId: n.clipId ?? null } }))) return;
+  // Everything but comments: one notification per actor+target, so toggling doesn't spam.
+  if (n.type !== "comment" && (await db.notification.count({ where: { userId: n.userId, type: n.type, actorId: n.actorId ?? null, clipId: n.clipId ?? null, teamPostId: n.teamPostId ?? null } }))) return;
   await db.notification.create({ data: n });
 }
 
@@ -40,6 +40,31 @@ export async function notifyIfTop(db: Db, clipId: string) {
 
 const pairKey = (a: string, b: string) => [a, b].sort().join(":");
 
+/** Open (or reuse) the 1:1 chat between two users. Throws if one blocked the other. */
+export async function openConversation(db: Db, me: string, other: string) {
+  if (other === me) throw new TRPCError({ code: "BAD_REQUEST", message: "You can't message yourself." });
+  if (!(await db.user.count({ where: { id: other } }))) throw new TRPCError({ code: "NOT_FOUND" });
+  if (await isBlocked(db, me, other)) throw new TRPCError({ code: "FORBIDDEN", message: "You can't message this player." });
+  const key = pairKey(me, other);
+  return db.conversation.upsert({
+    where: { pairKey: key },
+    update: {},
+    create: { pairKey: key, members: { create: [{ userId: me }, { userId: other }] } },
+    select: { id: true },
+  });
+}
+
+/** Store a message, bump the chat's activity and mark it read for the sender. */
+export async function sendMessage(db: Db, conversationId: string, senderId: string, text: string) {
+  const now = new Date();
+  const [message] = await db.$transaction([
+    db.message.create({ data: { conversationId, senderId, text, createdAt: now } }),
+    db.conversation.update({ where: { id: conversationId }, data: { updatedAt: now } }),
+    db.conversationMember.update({ where: { conversationId_userId: { conversationId, userId: senderId } }, data: { lastReadAt: now } }),
+  ]);
+  return message;
+}
+
 async function membership(db: Db, conversationId: string, userId: string) {
   const conversation = await db.conversation.findFirst({
     where: { id: conversationId, members: { some: { userId } } },
@@ -52,19 +77,7 @@ async function membership(db: Db, conversationId: string, userId: string) {
 
 export const chatRouter = createTRPCRouter({
   /** Open (or reuse) the 1:1 chat with a user. */
-  open: protectedProcedure.input(z.object({ userId: z.string() })).mutation(async ({ ctx, input }) => {
-    if (input.userId === ctx.userId) throw new TRPCError({ code: "BAD_REQUEST", message: "You can't message yourself." });
-    if (!(await ctx.db.user.count({ where: { id: input.userId } }))) throw new TRPCError({ code: "NOT_FOUND" });
-    if (await isBlocked(ctx.db, ctx.userId, input.userId)) throw new TRPCError({ code: "FORBIDDEN", message: "You can't message this player." });
-    const key = pairKey(ctx.userId, input.userId);
-    const conversation = await ctx.db.conversation.upsert({
-      where: { pairKey: key },
-      update: {},
-      create: { pairKey: key, members: { create: [{ userId: ctx.userId }, { userId: input.userId }] } },
-      select: { id: true },
-    });
-    return conversation;
-  }),
+  open: protectedProcedure.input(z.object({ userId: z.string() })).mutation(({ ctx, input }) => openConversation(ctx.db, ctx.userId, input.userId)),
 
   list: protectedProcedure.query(async ({ ctx }) => {
     // ponytail: last 50 chats, no pagination; add a cursor when people have more.
@@ -96,13 +109,7 @@ export const chatRouter = createTRPCRouter({
   send: protectedProcedure.input(z.object({ conversationId: z.string(), text: z.string().trim().min(1).max(1000) })).mutation(async ({ ctx, input }) => {
     const { other } = await membership(ctx.db, input.conversationId, ctx.userId);
     if (await isBlocked(ctx.db, ctx.userId, other.id)) throw new TRPCError({ code: "FORBIDDEN", message: "You can't message this player." });
-    const now = new Date();
-    const [message] = await ctx.db.$transaction([
-      ctx.db.message.create({ data: { conversationId: input.conversationId, senderId: ctx.userId, text: input.text, createdAt: now } }),
-      ctx.db.conversation.update({ where: { id: input.conversationId }, data: { updatedAt: now } }),
-      ctx.db.conversationMember.update({ where: { conversationId_userId: { conversationId: input.conversationId, userId: ctx.userId } }, data: { lastReadAt: now } }),
-    ]);
-    return message;
+    return sendMessage(ctx.db, input.conversationId, ctx.userId, input.text);
   }),
 
   read: protectedProcedure.input(z.object({ conversationId: z.string() })).mutation(async ({ ctx, input }) => {
@@ -158,7 +165,7 @@ export const safetyRouter = createTRPCRouter({
 export const notificationRouter = createTRPCRouter({
   list: protectedProcedure.query(({ ctx }) => ctx.db.notification.findMany({
     where: { userId: ctx.userId },
-    include: { actor: { select: { id: true, name: true, image: true } }, clip: { select: { id: true, title: true, game: { select: { name: true } } } } },
+    include: { actor: { select: { id: true, name: true, image: true } }, clip: { select: { id: true, title: true, game: { select: { name: true } } } }, teamPost: { select: { id: true, title: true } } },
     orderBy: { createdAt: "desc" },
     take: 50,
   })),

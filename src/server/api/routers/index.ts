@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { parseClipUrl, weekRange } from "@/clip-url";
+import { parseClipUrl, parseDiscordInvite, weekRange } from "@/clip-url";
 import { hashPassword, PASSWORD_MAX, PASSWORD_MIN } from "@/password";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "@/server/api/trpc";
+import { teamRouter } from "./teams";
 import { blockedIds, chatRouter, isBlocked, notificationRouter, notify, notifyIfTop, safetyRouter } from "./social";
 
 export const appRouter = createTRPCRouter({
@@ -129,15 +130,25 @@ export const appRouter = createTRPCRouter({
       return { following: true };
     }),
   }),
+  team: teamRouter,
   chat: chatRouter,
   safety: safetyRouter,
   notification: notificationRouter,
   discord: createTRPCRouter({
     all: publicProcedure.input(z.object({ game: z.string().optional() }).optional()).query(({ ctx, input }) => ctx.db.discordServer.findMany({ where: input?.game ? { game: { slug: input.game } } : undefined, include: { game: true }, orderBy: { createdAt: "desc" } })),
-    submit: protectedProcedure.input(z.object({ name: z.string().trim().min(2).max(80), url: z.string().url().refine((value) => ["https:", "http:"].includes(new URL(value).protocol)), game: z.string().min(1) })).mutation(async ({ ctx, input }) => {
+    submit: protectedProcedure.input(z.object({ name: z.string().trim().min(2).max(80), url: z.string().trim().max(200), game: z.string().min(1) })).mutation(async ({ ctx, input }) => {
+      const url = parseDiscordInvite(input.url);
+      if (!url) throw new TRPCError({ code: "BAD_REQUEST", message: "Use a Discord invite link, like https://discord.gg/yourcode." });
       const game = await ctx.db.game.findUnique({ where: { slug: input.game } });
       if (!game) throw new TRPCError({ code: "NOT_FOUND", message: "Choose a valid game." });
-      return ctx.db.discordServer.create({ data: { name: input.name, url: input.url, gameId: game.id }, include: { game: true } });
+      if (await ctx.db.discordServer.count({ where: { url } })) throw new TRPCError({ code: "CONFLICT", message: "This server is already listed." });
+      // ponytail: no per-user submit limit yet; add with moderation (SCRUM-10).
+      return ctx.db.discordServer.create({ data: { name: input.name, url, gameId: game.id, submittedById: ctx.userId }, include: { game: true } });
+    }),
+    remove: protectedProcedure.input(z.object({ id: z.string() })).mutation(async ({ ctx, input }) => {
+      const { count } = await ctx.db.discordServer.deleteMany({ where: { id: input.id, submittedById: ctx.userId } });
+      if (!count) throw new TRPCError({ code: "NOT_FOUND" });
+      return { success: true };
     }),
   }),
 });
