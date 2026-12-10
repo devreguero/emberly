@@ -40,7 +40,7 @@ export default function ChatPage() {
   return <div className="mx-auto flex h-[calc(100dvh-68px-9rem)] max-w-2xl flex-col md:h-[calc(100dvh-68px-6rem)]">
     <header className="flex items-center gap-3 border-b border-line pb-3">
       <Link href="/messages" aria-label="Back to messages" className="grid size-9 place-items-center rounded-lg text-muted hover:bg-raised"><ArrowLeft size={18} /></Link>
-      <Link href={`/profile/${other.id}`} className="flex min-w-0 flex-1 items-center gap-2"><Avatar name={other.name} image={other.image} size="size-9" /><span className="truncate font-bold">{other.name ?? "Player"}</span></Link>
+      <Link href={`/profile/${other.id}`} className="flex min-w-0 flex-1 items-center gap-2"><Avatar name={other.name} image={other.image} size="size-9" /><span className="truncate font-bold font-name">{other.name ?? "Player"}</span></Link>
       <button onClick={() => setMenu(!menu)} aria-expanded={menu} aria-label="Chat options" className="grid size-9 place-items-center rounded-lg text-muted hover:bg-raised"><MoreHorizontal size={18} /></button>
     </header>
     {menu && <div className="border-b border-line py-2"><SafetyActions userId={other.id} name={other.name ?? "this player"} blocked={blocked} onChange={() => chat.refetch()} /></div>}

@@ -26,6 +26,8 @@
 
   --font-display: var(--font-unbounded), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  /* User names: Sora, so people stand out from the UI text around them. */
+  --font-name: var(--font-sora), var(--font-figtree), ui-sans-serif, sans-serif;
 }
 
 /* Dark is the default (also before hydration). */

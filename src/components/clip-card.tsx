@@ -36,7 +36,7 @@ export function ClipCard({ clip }: { clip: Clip }) {
     <header className="flex items-center gap-3 px-4 py-3">
       <Link href={`/profile/${clip.user.id}`} className="flex min-w-0 items-center gap-2.5">
         <Avatar name={clip.user.name} image={clip.user.image} size="size-10" />
-        <div className="min-w-0"><div className="truncate text-sm font-bold">{clip.user.name ?? "Player"}</div><div className="text-xs text-muted">{when(clip.createdAt)}</div></div>
+        <div className="min-w-0"><div className="truncate text-sm font-bold font-name">{clip.user.name ?? "Player"}</div><div className="text-xs text-muted">{when(clip.createdAt)}</div></div>
       </Link>
       <span className="ml-auto"><GameTag slug={clip.game.slug}>{clip.game.name}</GameTag></span>
     </header>
@@ -53,13 +53,13 @@ export function ClipCard({ clip }: { clip: Clip }) {
         <button onClick={()=>setShowComments(!showComments)} aria-expanded={showComments} aria-label={`${clip._count.comments} comments`} className="grid size-11 place-items-center rounded-full text-fg transition hover:text-muted press btn-icon"><MessageCircle size={24}/></button>
       </div>
       <div className="text-sm font-bold">{clip.likes} {clip.likes===1?"like":"likes"}</div>
-      <h2 className="mt-1 text-[15px] leading-snug"><Link href={`/profile/${clip.user.id}`} className="mr-1.5 font-bold">{clip.user.name ?? "Player"}</Link>{clip.title}</h2>
+      <h2 className="mt-1 text-[15px] leading-snug"><Link href={`/profile/${clip.user.id}`} className="mr-1.5 font-bold font-name">{clip.user.name ?? "Player"}</Link>{clip.title}</h2>
       {clip._count.comments>0&&!showComments&&<button onClick={()=>setShowComments(true)} className="mt-1 text-sm text-muted">View {clip._count.comments===1?"1 comment":`all ${clip._count.comments} comments`}</button>}
 
       {showComments&&<div className="mt-3">{comments.isLoading?<p role="status" className="text-sm text-muted">Loading comments…</p>
         :comments.isError?<p role="alert" className="text-sm text-danger">Could not load comments. <button onClick={()=>comments.refetch()} className="font-bold underline">Try again</button></p>
         :!comments.data?.length?<p className="text-sm text-muted">No comments yet. Start the conversation.</p>
-        :<ul className="space-y-3">{comments.data.map(c=><li key={c.id} className="flex items-start gap-2.5"><Link href={`/profile/${c.user.id}`}><Avatar name={c.user.name} image={c.user.image} size="size-8"/></Link><div className="min-w-0 flex-1 rounded-[18px] rounded-tl-md bg-raised px-3.5 py-2"><div className="flex items-baseline gap-2 text-xs"><Link href={`/profile/${c.user.id}`} className="font-bold">{c.user.name??"Player"}</Link><span className="text-faint">{when(c.createdAt)}</span></div><p className="break-words text-sm">{c.text}</p></div>{c.user.id===me&&<button onClick={()=>deleteComment.mutate({id:c.id})} disabled={deleteComment.isPending} aria-label="Delete comment" className="grid size-8 shrink-0 place-items-center rounded-full text-faint hover:bg-raised hover:text-danger press btn-icon"><Trash2 size={14}/></button>}</li>)}</ul>}</div>}
+        :<ul className="space-y-3">{comments.data.map(c=><li key={c.id} className="flex items-start gap-2.5"><Link href={`/profile/${c.user.id}`}><Avatar name={c.user.name} image={c.user.image} size="size-8"/></Link><div className="min-w-0 flex-1 rounded-[18px] rounded-tl-md bg-raised px-3.5 py-2"><div className="flex items-baseline gap-2 text-xs"><Link href={`/profile/${c.user.id}`} className="font-bold font-name">{c.user.name??"Player"}</Link><span className="text-faint">{when(c.createdAt)}</span></div><p className="break-words text-sm">{c.text}</p></div>{c.user.id===me&&<button onClick={()=>deleteComment.mutate({id:c.id})} disabled={deleteComment.isPending} aria-label="Delete comment" className="grid size-8 shrink-0 place-items-center rounded-full text-faint hover:bg-raised hover:text-danger press btn-icon"><Trash2 size={14}/></button>}</li>)}</ul>}</div>}
 
       <div className="mt-3 flex items-center gap-2">
         <input value={comment} onChange={e=>setComment(e.target.value)} onKeyDown={e=>e.key==="Enter"&&send()} aria-label="Add a comment" placeholder="Add a comment…" className="h-11 min-w-0 flex-1 rounded-full bg-raised px-4 text-sm outline-none placeholder:text-faint focus:ring-2 focus:ring-brand"/>

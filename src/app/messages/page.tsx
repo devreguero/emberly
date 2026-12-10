@@ -28,7 +28,7 @@ export default function InboxPage() {
             <li key={c.id}><Link href={`/messages/${c.id}`} className="flex items-center gap-3 p-4 hover:bg-raised">
               <Avatar name={c.other.name} image={c.other.image} size="size-11" />
               <div className="min-w-0 flex-1">
-                <div className="flex items-baseline justify-between gap-2"><span className={`truncate text-sm ${c.unread ? "font-black text-fg" : "font-semibold"}`}>{c.other.name ?? "Player"}</span><span className="shrink-0 text-[11px] text-muted">{new Date(c.last.createdAt).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" })}</span></div>
+                <div className="flex items-baseline justify-between gap-2"><span className={`truncate text-sm ${c.unread ? "font-bold text-fg" : "font-semibold"} font-name`}>{c.other.name ?? "Player"}</span><span className="shrink-0 text-[11px] text-muted">{new Date(c.last.createdAt).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" })}</span></div>
                 <p className={`truncate text-xs ${c.unread ? "text-fg" : "text-muted"}`}>{c.last.senderId === me ? "You: " : ""}{c.last.text}</p>
               </div>
               {c.unread > 0 && <span aria-label={`${c.unread} unread`} className="grid min-w-5 place-items-center rounded-full bg-brand text-brand-fg px-1.5 text-[10px] font-black leading-5">{c.unread}</span>}

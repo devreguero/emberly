@@ -46,7 +46,7 @@ export default function TeamsPage() {
           {p.description && <p className="mt-2 line-clamp-2 text-sm text-muted">{p.description}</p>}
           <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted">{[p.platform, p.region, p.rank].filter(Boolean).map(t => <span key={t}>{t}</span>)}</div>
           <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-xs">
-            <span className="flex items-center gap-2"><Avatar name={p.author.name} image={p.author.image} size="size-6" /><span className="text-muted">{p.author.name ?? "Player"}</span></span>
+            <span className="flex items-center gap-2"><Avatar name={p.author.name} image={p.author.image} size="size-6" /><span className="text-muted font-name">{p.author.name ?? "Player"}</span></span>
             <span className={`flex items-center gap-1 font-bold ${p.freeSlots > 0 ? "text-success" : "text-muted"}`}><Users size={13} />{p.freeSlots > 0 ? `${p.freeSlots} of ${p.slots} free` : "Full"}</span>
           </div>
           {p.myStatus && <p className="mt-2 text-[11px] font-semibold text-brand-text">{p.myStatus === "pending" ? "Request sent" : p.myStatus === "accepted" ? "You’re in this team" : "Request declined"}</p>}

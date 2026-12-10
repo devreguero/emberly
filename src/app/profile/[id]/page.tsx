@@ -57,7 +57,7 @@ export default function ProfilePage() {
 
       {p.games.length > 0 && <div className="mt-4 flex flex-wrap justify-center gap-2">{p.games.slice(0, 3).map(({ game }) => <GameTag key={game.slug} slug={game.slug}>{game.name}</GameTag>)}{p.games.length > 3 && <GameTag>+{p.games.length - 3}</GameTag>}</div>}
       <p className="mt-3 text-sm text-muted">Member since {new Date(p.createdAt).toLocaleDateString(undefined, { month: "short", year: "numeric" })}</p>
-      <h1 className="mt-1 text-[1.9rem] font-extrabold leading-tight tracking-[-.03em]">{p.name ?? "Player"}</h1>
+      <h1 className="mt-1 text-[1.9rem] font-bold leading-tight tracking-[-.03em] font-name">{p.name ?? "Player"}</h1>
       <p className="mx-auto mt-1.5 max-w-md whitespace-pre-line text-sm text-muted">{p.bio || (isMe ? "Add a bio so people know what you play." : "No bio yet. Just here to play.")}</p>
 
       <div className="mt-6 grid grid-cols-4 divide-x divide-line">
@@ -72,7 +72,7 @@ export default function ProfilePage() {
         {people.isLoading ? <p role="status" className="text-sm text-muted">Loading…</p>
           : people.isError ? <p role="alert" className="text-sm text-danger">Could not load this list. <button onClick={() => people.refetch()} className="font-bold underline">Try again</button></p>
           : !people.data?.length ? <p className="text-sm text-muted">{list === "followers" ? "No followers yet." : "Not following anyone yet."}</p>
-          : <ul className="grid gap-1 sm:grid-cols-2">{people.data.map(u => <li key={u.id}><Link href={`/profile/${u.id}`} onClick={() => setList(null)} className="flex items-center gap-2.5 rounded-full p-1.5 pr-3 hover:bg-raised press"><Avatar name={u.name} image={u.image} size="size-9" /><span className="truncate text-sm font-semibold">{u.name ?? "Player"}</span></Link></li>)}</ul>}
+          : <ul className="grid gap-1 sm:grid-cols-2">{people.data.map(u => <li key={u.id}><Link href={`/profile/${u.id}`} onClick={() => setList(null)} className="flex items-center gap-2.5 rounded-full p-1.5 pr-3 hover:bg-raised press"><Avatar name={u.name} image={u.image} size="size-9" /><span className="truncate text-sm font-semibold font-name">{u.name ?? "Player"}</span></Link></li>)}</ul>}
       </div>}
 
       {!isMe && !p.blockedByMe && <div className="mt-6 grid grid-cols-2 gap-3">

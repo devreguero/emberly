@@ -49,7 +49,7 @@ export default function ExplorePage() {
               <FollowButton following={following} name={u.name ?? "player"} onToggle={() => follow.mutateAsync({ userId: u.id })} />
               <div className="relative p-3.5 pt-12 sm:p-4 sm:pt-12">
                 <Link href={`/profile/${u.id}`} className="inline-block rounded-full border-[3px] border-surface"><Avatar name={u.name} image={u.image} size="size-12" /></Link>
-                <Link href={`/profile/${u.id}`} className="mt-2 block truncate text-[15px] font-extrabold tracking-tight hover:text-brand-text">{u.name ?? "Player"}</Link>
+                <Link href={`/profile/${u.id}`} className="mt-2 block truncate text-[15px] font-bold tracking-tight hover:text-brand-text font-name">{u.name ?? "Player"}</Link>
                 <div className="flex items-center gap-1 text-[11px] text-muted"><Users size={12} />{u._count.followers} {u._count.followers === 1 ? "follower" : "followers"}</div>
                 <p className="mt-2 line-clamp-2 min-h-8 text-xs leading-4 text-muted">{u.bio || "Here to play, meet new people and share some highlights."}</p>
                 {u.games.length > 0 && <div className="mt-3 flex flex-wrap gap-1">{u.games.slice(0, 2).map(({ game: g }) => <GameTag key={g.slug} slug={g.slug}>{g.name}</GameTag>)}{u.games.length > 2 && <GameTag>+{u.games.length - 2}</GameTag>}</div>}
@@ -80,7 +80,7 @@ function ForYou() {
     <h2 id="for-you" className="mb-4 text-lg font-extrabold tracking-tight">For you</h2>
     {!data.users.length ? <p className="text-sm text-muted">No one else plays your games yet. Check back soon.</p> :
       <ul className="no-scrollbar -mx-1 flex gap-3 overflow-x-auto px-1 pb-1">{data.users.map(u => <li key={u.id} className="w-40 shrink-0 rounded-[22px] bg-raised p-4 text-center">
-        <Link href={`/profile/${u.id}`} className="block"><Avatar name={u.name} image={u.image} size="mx-auto size-14" /><div className="mt-2 truncate text-sm font-bold">{u.name ?? "Player"}</div></Link>
+        <Link href={`/profile/${u.id}`} className="block"><Avatar name={u.name} image={u.image} size="mx-auto size-14" /><div className="mt-2 truncate text-sm font-bold font-name">{u.name ?? "Player"}</div></Link>
         <div className="mt-0.5 text-xs text-muted">{u.sharedGames} game{u.sharedGames === 1 ? "" : "s"} in common</div>
         <button onClick={() => follow.mutate({ userId: u.id })} disabled={follow.isPending} className="press btn-primary mt-3 h-9 w-full rounded-full bg-brand text-xs font-bold text-brand-fg hover:bg-brand-hover disabled:opacity-60">Follow</button>
       </li>)}</ul>}

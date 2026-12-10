@@ -58,7 +58,7 @@ function Settings() {
 
   const header = <Link href={`/profile/${user.id}`} className="press mb-3 flex items-center gap-3 rounded-[20px] p-3 transition hover:bg-raised">
     <Avatar name={user.name} image={user.image} size="size-12" />
-    <span className="min-w-0"><span className="block truncate font-extrabold">{user.name ?? "Player"}</span><span className="block truncate text-xs text-muted">{me.data?.email ?? "View your profile"}</span></span>
+    <span className="min-w-0"><span className="block truncate font-bold font-name">{user.name ?? "Player"}</span><span className="block truncate text-xs text-muted">{me.data?.email ?? "View your profile"}</span></span>
   </Link>;
 
   const content = tab === "profile" ? <ProfileSection userId={user.id ?? ""} />
@@ -132,7 +132,7 @@ function ProfileSection({ userId }: { userId: string }) {
   return <form onSubmit={e => { e.preventDefault(); save.mutate({ name, bio, games: Object.entries(chosen).map(([gameId, g]) => ({ gameId, platform: g.platform || undefined, level: g.level || undefined })) }); }} className="space-y-6">
     <div className="flex items-center gap-4 rounded-[20px] bg-raised p-4">
       <Avatar name={name} image={loaded?.image} size="size-16" />
-      <div className="min-w-0"><div className="truncate font-extrabold">{name || "Player"}</div><p className="text-xs text-muted">Profile photos are coming soon. For now we make one from your name.</p></div>
+      <div className="min-w-0"><div className="truncate font-name font-bold">{name || "Player"}</div><p className="text-xs text-muted">Profile photos are coming soon. For now we make one from your name.</p></div>
     </div>
     <div>
       <label htmlFor="name" className={label}>Name</label>
@@ -259,7 +259,7 @@ function PrivacySection() {
         : blocked.isError ? <p role="alert" className="text-sm text-danger">Could not load blocked accounts. <button onClick={() => blocked.refetch()} className="font-bold underline">Try again</button></p>
         : !blocked.data?.length ? <p className="rounded-[20px] border border-line p-6 text-center text-sm text-muted">You haven’t blocked anyone.</p>
         : <ul className="grid gap-2">{blocked.data.map(u => <li key={u.id} className="flex items-center gap-3 rounded-[20px] border border-line p-3">
-            <Link href={`/profile/${u.id}`} className="flex min-w-0 flex-1 items-center gap-3"><Avatar name={u.name} image={u.image} size="size-10" /><span className="truncate text-sm font-bold">{u.name ?? "Player"}</span></Link>
+            <Link href={`/profile/${u.id}`} className="flex min-w-0 flex-1 items-center gap-3"><Avatar name={u.name} image={u.image} size="size-10" /><span className="truncate text-sm font-bold font-name">{u.name ?? "Player"}</span></Link>
             <button onClick={() => block.mutate({ userId: u.id })} disabled={block.isPending} className="press btn-outline h-10 rounded-full border-2 border-brand px-4 text-sm font-bold text-brand-text disabled:opacity-50">Unblock</button>
           </li>)}</ul>}
     </div>
