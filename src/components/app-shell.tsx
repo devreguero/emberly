@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Gamepad2, LogIn, MessageCircle, UserRound, Zap } from "lucide-react";
+import { Compass, Gamepad2, LogIn, MessageCircle, Trophy, UserRound, Zap } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
 
 const links = [
   { href: "/", label: "Feed", icon: Zap },
+  { href: "/top", label: "Top", icon: Trophy },
   { href: "/explore", label: "Explore", icon: Compass },
   { href: "/discords", label: "Discords", icon: MessageCircle },
 ];
@@ -54,7 +55,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="relative">{children}</div>
       </main>
 
-      <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-white/[.08] bg-[#0b0b12]/90 px-2 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur-2xl md:hidden">
+      <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-white/[.08] bg-[#0b0b12]/90 px-2 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur-2xl md:hidden">
         {links.map(({ href, label, icon: Icon }) => {
           const active = path === href;
           return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`flex flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-semibold transition ${active ? "text-violet-300" : "text-zinc-500"}`}>

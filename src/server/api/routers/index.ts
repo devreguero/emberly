@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { parseClipUrl } from "@/clip-url";
+import { parseClipUrl, weekRange } from "@/clip-url";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "@/server/api/trpc";
 
 export const appRouter = createTRPCRouter({
@@ -19,21 +19,75 @@ export const appRouter = createTRPCRouter({
       return existing ? ctx.db.$transaction([ctx.db.clipLike.delete({ where: key }), ctx.db.clip.update({ where: { id: input.clipId }, data: { likes: { decrement: 1 } }, select: { likes: true } })]).then(([, clip]) => ({ liked: false, likes: clip.likes })) : ctx.db.$transaction([ctx.db.clipLike.create({ data: { userId: ctx.userId, clipId: input.clipId } }), ctx.db.clip.update({ where: { id: input.clipId }, data: { likes: { increment: 1 } }, select: { likes: true } })]).then(([, clip]) => ({ liked: true, likes: clip.likes }));
     }),
     comment: protectedProcedure.input(z.object({ clipId: z.string(), text: z.string().trim().min(1).max(500) })).mutation(({ ctx, input }) => ctx.db.comment.create({ data: { ...input, userId: ctx.userId }, include: { user: true } })),
+    comments: publicProcedure.input(z.object({ clipId: z.string() })).query(({ ctx, input }) => ctx.db.comment.findMany({ where: { clipId: input.clipId }, include: { user: { select: { id: true, name: true, image: true } } }, orderBy: { createdAt: "asc" }, take: 200 })),
+    deleteComment: protectedProcedure.input(z.object({ id: z.string() })).mutation(async ({ ctx, input }) => {
+      const { count } = await ctx.db.comment.deleteMany({ where: { id: input.id, userId: ctx.userId } });
+      if (!count) throw new TRPCError({ code: "NOT_FOUND" });
+      return { success: true };
+    }),
+    // Top 5 per game among clips posted in the given week (Mon-Sun, UTC), ranked by likes.
+    top: publicProcedure.input(z.object({ game: z.string().optional(), week: z.enum(["current", "previous"]).default("current") })).query(async ({ ctx, input }) => {
+      const { start, end } = weekRange(new Date(), input.week === "previous" ? -1 : 0);
+      // ponytail: ranks in JS over the week's clips; move to SQL window function if a week holds >10k clips.
+      const clips = await ctx.db.clip.findMany({
+        where: { createdAt: { gte: start, lt: end }, likes: { gt: 0 }, ...(input.game ? { game: { slug: input.game } } : {}) },
+        include: { game: true, user: true, _count: { select: { comments: true } }, likers: { where: { userId: ctx.session?.user?.id ?? "" }, select: { userId: true } } },
+        orderBy: [{ likes: "desc" }, { createdAt: "asc" }],
+      });
+      const perGame = new Map<string, typeof clips>();
+      for (const clip of clips) {
+        const list = perGame.get(clip.game.slug) ?? [];
+        if (list.length < 5) perGame.set(clip.game.slug, [...list, clip]);
+      }
+      return { start, end, groups: [...perGame.values()].map((list) => ({ game: list[0].game, clips: list })).sort((a, b) => a.game.name.localeCompare(b.game.name)) };
+    }),
   }),
   user: createTRPCRouter({
     explore: publicProcedure.input(z.object({ game: z.string().optional() }).optional()).query(({ ctx, input }) => ctx.db.user.findMany({ where: { games: input?.game ? { some: { game: { slug: input.game } } } : undefined, id: { not: ctx.session?.user?.id } }, include: { games: { include: { game: true } }, _count: { select: { followers: true } }, ...(ctx.session?.user?.id ? { followers: { where: { followerId: ctx.session.user.id }, select: { followerId: true } } } : {}) }, orderBy: { createdAt: "desc" } })),
     profile: publicProcedure.input(z.object({ id: z.string() })).query(async ({ ctx, input }) => {
-      const user = await ctx.db.user.findUnique({ where: { id: input.id }, include: { games: { include: { game: true } }, clips: { include: { game: true, _count: { select: { comments: true } } }, orderBy: { createdAt: "desc" } }, _count: { select: { followers: true, following: true } }, ...(ctx.session?.user?.id ? { followers: { where: { followerId: ctx.session.user.id }, select: { followerId: true } } } : {}) } });
+      const user = await ctx.db.user.findUnique({ where: { id: input.id }, include: { games: { include: { game: true } }, clips: { include: { game: true, _count: { select: { comments: true } }, likers: { where: { userId: ctx.session?.user?.id ?? "" }, select: { userId: true } } }, orderBy: { createdAt: "desc" } }, _count: { select: { followers: true, following: true } }, ...(ctx.session?.user?.id ? { followers: { where: { followerId: ctx.session.user.id }, select: { followerId: true } } } : {}) } });
       if (!user) throw new TRPCError({ code: "NOT_FOUND" });
       return user;
     }),
-    setGames: protectedProcedure.input(z.object({ gameIds: z.array(z.string()).max(30) })).mutation(async ({ ctx, input }) => {
-      const uniqueIds = [...new Set(input.gameIds)];
-      await ctx.db.$transaction(async (tx) => {
-        await tx.userGame.deleteMany({ where: { userId: ctx.userId } });
-        if (uniqueIds.length) await tx.userGame.createMany({ data: uniqueIds.map((gameId) => ({ userId: ctx.userId, gameId })) });
-      });
+    updateProfile: protectedProcedure.input(z.object({
+      name: z.string().trim().min(2).max(40),
+      bio: z.string().trim().max(160),
+      games: z.array(z.object({ gameId: z.string(), platform: z.string().trim().max(20).optional(), level: z.string().trim().max(30).optional() })).max(30),
+    })).mutation(async ({ ctx, input }) => {
+      const games = [...new Map(input.games.map((g) => [g.gameId, g])).values()];
+      if (games.length && (await ctx.db.game.count({ where: { id: { in: games.map((g) => g.gameId) } } })) !== games.length) throw new TRPCError({ code: "BAD_REQUEST", message: "Choose valid games." });
+      await ctx.db.$transaction([
+        ctx.db.user.update({ where: { id: ctx.userId }, data: { name: input.name, bio: input.bio || null } }),
+        ctx.db.userGame.deleteMany({ where: { userId: ctx.userId } }),
+        ctx.db.userGame.createMany({ data: games.map((g) => ({ userId: ctx.userId, gameId: g.gameId, platform: g.platform || null, level: g.level || null })) }),
+      ]);
       return { success: true };
+    }),
+    follows: publicProcedure.input(z.object({ id: z.string(), list: z.enum(["followers", "following"]) })).query(async ({ ctx, input }) => {
+      const rows = await ctx.db.follow.findMany({
+        where: input.list === "followers" ? { followingId: input.id } : { followerId: input.id },
+        include: { follower: { select: { id: true, name: true, image: true } }, following: { select: { id: true, name: true, image: true } } },
+        orderBy: { createdAt: "desc" }, take: 200,
+      });
+      return rows.map((r) => (input.list === "followers" ? r.follower : r.following));
+    }),
+    // People sharing the most games with me, excluding me and people I already follow.
+    suggested: publicProcedure.query(async ({ ctx }) => {
+      const me = ctx.session?.user?.id;
+      if (!me) return { reason: "signed-out" as const, users: [] };
+      const [mine, followed] = await Promise.all([
+        ctx.db.userGame.findMany({ where: { userId: me }, select: { gameId: true } }),
+        ctx.db.follow.findMany({ where: { followerId: me }, select: { followingId: true } }),
+      ]);
+      if (!mine.length) return { reason: "no-games" as const, users: [] };
+      const ranked = await ctx.db.userGame.groupBy({
+        by: ["userId"],
+        where: { gameId: { in: mine.map((g) => g.gameId) }, userId: { notIn: [me, ...followed.map((f) => f.followingId)] } },
+        _count: { gameId: true }, orderBy: { _count: { gameId: "desc" } }, take: 12,
+      });
+      const users = await ctx.db.user.findMany({ where: { id: { in: ranked.map((r) => r.userId) } }, include: { games: { include: { game: true } }, _count: { select: { followers: true } } } });
+      const shared = new Map(ranked.map((r) => [r.userId, r._count.gameId]));
+      return { reason: "ok" as const, users: users.map((u) => ({ ...u, sharedGames: shared.get(u.id) ?? 0 })).sort((a, b) => b.sharedGames - a.sharedGames) };
     }),
     follow: protectedProcedure.input(z.object({ userId: z.string() })).mutation(async ({ ctx, input }) => {
       if (ctx.userId === input.userId) throw new TRPCError({ code: "BAD_REQUEST" });

@@ -58,3 +58,9 @@ export function embedUrl(clip: ParsedClip, parentHost: string): string | null {
 }
 
 export const providerName = { youtube: "YouTube", twitch: "Twitch", kick: "Kick" } as const;
+
+/** Monday 00:00 UTC of the week containing `now`, shifted by `offset` weeks (used by the weekly Top). */
+export function weekRange(now: Date, offset = 0) {
+  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - ((now.getUTCDay() + 6) % 7) + offset * 7));
+  return { start, end: new Date(start.getTime() + 7 * 86_400_000) };
+}

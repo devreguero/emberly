@@ -1,6 +1,6 @@
 // Run: npm test
 import assert from "node:assert/strict";
-import { embedUrl, parseClipUrl } from "./clip-url";
+import { embedUrl, parseClipUrl, weekRange } from "./clip-url";
 
 const accept: [string, string | null][] = [
   ["https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"],
@@ -27,5 +27,13 @@ const reject = [
   "https://twitch.tv/directory", "https://twitch.tv/a", "https://kick.com/", "https://notkick.com/xqc",
 ];
 for (const url of reject) assert.equal(parseClipUrl(url), null, `should reject ${url}`);
+
+// Weekly Top window: Monday 00:00 UTC to next Monday.
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+assert.equal(iso(weekRange(new Date("2026-12-10T12:00:00Z")).start), "2026-12-07"); // Thursday
+assert.equal(iso(weekRange(new Date("2026-12-13T23:59:00Z")).start), "2026-12-07"); // Sunday
+assert.equal(iso(weekRange(new Date("2026-12-14T00:00:00Z")).start), "2026-12-14"); // Monday
+assert.equal(iso(weekRange(new Date("2027-01-01T08:00:00Z"), -1).start), "2026-12-21"); // previous week, across year
+assert.equal(iso(weekRange(new Date("2026-12-10T12:00:00Z")).end), "2026-12-14");
 
 console.log(`clip-url: ${accept.length + reject.length} cases passed`);
