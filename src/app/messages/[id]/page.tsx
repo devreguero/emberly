@@ -62,7 +62,7 @@ export default function ChatPage() {
     {blocked ? <p role="status" className="border-t border-line py-4 text-center text-xs text-muted">You can’t send messages in this chat.</p> :
       <form onSubmit={e => { e.preventDefault(); if (text.trim()) send.mutate({ conversationId: id, text }); }} className="flex items-end gap-2 border-t border-line pt-3">
         <textarea aria-label="Message" rows={1} maxLength={1000} value={text} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} placeholder="Message…" className="max-h-32 min-h-11 flex-1 resize-none rounded-full border border-line bg-raised px-3.5 py-2.5 text-sm outline-none focus:border-brand" />
-        <button aria-label="Send" disabled={!text.trim() || send.isPending} className="grid size-11 place-items-center rounded-xl bg-brand text-brand-fg hover:bg-brand-hover disabled:opacity-40"><Send size={17} /></button>
+        <button aria-label="Send" disabled={!text.trim() || send.isPending} className="grid size-11 place-items-center rounded-xl bg-brand text-brand-fg hover:bg-brand-hover disabled:opacity-40 press btn-primary"><Send size={17} /></button>
       </form>}
     {send.error && <p role="alert" className="pt-2 text-xs text-danger">{send.error.data?.code === "FORBIDDEN" ? send.error.message : "Could not send. Please try again."}</p>}
   </div>;

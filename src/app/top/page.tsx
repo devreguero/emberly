@@ -19,7 +19,7 @@ export default function TopPage() {
     <div className="mb-6 flex flex-wrap items-center gap-2">
       <SelectGame games={games.data ?? []} value={game} onChange={setGame} />
       <div role="group" aria-label="Week" className="flex rounded-full bg-surface p-1">
-        {(["current", "previous"] as const).map(w => <button key={w} onClick={() => setWeek(w)} aria-pressed={week === w} className={`h-9 rounded-full px-4 text-sm font-bold transition ${week === w ? "bg-fg text-bg" : "text-muted hover:text-fg"}`}>{w === "current" ? "This week" : "Last week"}</button>)}
+        {(["current", "previous"] as const).map(w => <button key={w} onClick={() => setWeek(w)} aria-pressed={week === w} className={`h-9 rounded-full px-4 text-sm font-bold transition ${week === w ? "bg-fg text-bg" : "text-muted hover:text-fg"} press`}>{w === "current" ? "This week" : "Last week"}</button>)}
       </div>
       {range && <span className="text-xs text-muted">{range}</span>}
     </div>

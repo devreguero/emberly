@@ -62,7 +62,7 @@ export function LoginForm({ mode, googleEnabled, emailEnabled }: { mode: keyof t
 
     {linkSent ? <div role="status" className="rounded-2xl border border-line bg-raised p-4 text-center text-sm text-success">Check your inbox for a sign-in link.</div> : <>
       {googleEnabled && <>
-        <button type="button" onClick={() => signIn("google", { callbackUrl })} className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-raised text-sm font-bold hover:bg-raised"><span className="text-base font-black">G</span> {text.google}</button>
+        <button type="button" onClick={() => signIn("google", { callbackUrl })} className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-raised text-sm font-bold hover:bg-raised press"><span className="text-base font-black">G</span> {text.google}</button>
         <div className="my-5 flex items-center gap-3 text-[10px] font-bold uppercase tracking-widest text-faint"><span className="h-px flex-1 bg-raised" />or with email<span className="h-px flex-1 bg-raised" /></div>
       </>}
 
@@ -74,11 +74,11 @@ export function LoginForm({ mode, googleEnabled, emailEnabled }: { mode: keyof t
           <input id="auth-password" required type="password" minLength={mode === "register" ? PASSWORD_MIN : 1} maxLength={128} autoComplete={mode === "register" ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} aria-describedby={mode === "register" ? "password-hint" : undefined} className={input} />
           {mode === "register" && <p id="password-hint" className="mt-1.5 text-[11px] text-muted">At least {PASSWORD_MIN} characters.</p>}
         </div>
-        <button disabled={pending} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-brand-fg text-sm font-bold hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60">{mode === "register" ? <UserPlus size={16} /> : <LogIn size={16} />}{pending ? text.pending : text.submit}</button>
+        <button disabled={pending} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-brand-fg text-sm font-bold hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60 press btn-primary">{mode === "register" ? <UserPlus size={16} /> : <LogIn size={16} />}{pending ? text.pending : text.submit}</button>
         {error && <p role="alert" className="text-xs text-danger">{error}</p>}
       </form>
 
-      {emailEnabled && mode === "login" && <button type="button" onClick={sendLink} className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-full text-xs font-semibold text-muted hover:bg-raised hover:text-fg"><Mail size={14} /> Email me a sign-in link instead</button>}
+      {emailEnabled && mode === "login" && <button type="button" onClick={sendLink} className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-full text-xs font-semibold text-muted hover:bg-raised hover:text-fg press"><Mail size={14} /> Email me a sign-in link instead</button>}
     </>}
 
     <p className="mt-6 text-center text-xs text-muted">{text.footer} <Link href={`${text.link}${next ? `?callbackUrl=${encodeURIComponent(callbackUrl)}` : ""}`} className="font-bold text-brand-text hover:text-brand-text">{text.linkText}</Link></p>

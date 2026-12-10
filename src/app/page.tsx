@@ -30,7 +30,7 @@ export default function FeedPage() {
   return <div className="mx-auto max-w-[620px]">
     <div className="mb-5 flex items-center justify-between gap-3">
       <FeedTabs active="latest" />
-      <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex h-11 items-center gap-2 rounded-full bg-brand px-5 text-sm font-bold text-brand-fg transition hover:bg-brand-hover">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex h-11 items-center gap-2 rounded-full bg-brand px-5 text-sm font-bold text-brand-fg transition hover:bg-brand-hover press btn-primary">
         {open ? <X size={17} /> : <Plus size={17} />}{open ? "Close" : "Share a clip"}
       </button>
     </div>
@@ -46,7 +46,7 @@ export default function FeedPage() {
       <select required value={clipGame} onChange={e => setClipGame(e.target.value)} className={field}>
         <option value="">Choose a game</option>{games.data?.map(g => <option key={g.slug} value={g.slug}>{g.name}</option>)}
       </select>
-      <button disabled={create.isPending || !clipGame} className="h-12 rounded-full bg-brand text-sm font-bold text-brand-fg transition hover:bg-brand-hover disabled:opacity-50">{create.isPending ? "Sharing…" : "Share clip"}</button>
+      <button disabled={create.isPending || !clipGame} className="h-12 rounded-full bg-brand text-sm font-bold text-brand-fg transition hover:bg-brand-hover disabled:opacity-50 press btn-primary">{create.isPending ? "Sharing…" : "Share clip"}</button>
       {create.error && <p role="alert" className="text-sm text-danger">{create.error.message}</p>}
     </form>}
 
@@ -62,7 +62,7 @@ export default function FeedPage() {
             <div className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-brand/10 text-brand-text"><Sparkles size={24} /></div>
             <h2 className="text-xl font-extrabold tracking-tight">No clips yet</h2>
             <p className="mx-auto mt-2 max-w-sm text-sm text-muted">{game ? "Nobody has shared a clip of this game yet." : "Share a favorite play to start the feed."}</p>
-            <button onClick={() => setOpen(true)} className="mt-6 inline-flex h-11 items-center gap-2 rounded-full border-2 border-brand px-5 text-sm font-bold text-brand-text transition hover:bg-brand/10"><Plus size={16} /> Share the first clip</button>
+            <button onClick={() => setOpen(true)} className="mt-6 inline-flex h-11 items-center gap-2 rounded-full border-2 border-brand px-5 text-sm font-bold text-brand-text transition press btn-outline"><Plus size={16} /> Share the first clip</button>
           </div>}
     </div>
   </div>;

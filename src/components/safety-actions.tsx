@@ -33,7 +33,7 @@ export function SafetyActions({ userId, name, blocked, onChange }: { userId: str
       <select id={`reason-${userId}`} value={reason} onChange={e => setReason(e.target.value as Reason)} className="h-10 w-full rounded-full border border-line bg-surface px-3 text-sm">{REASONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
       <textarea aria-label="Details (optional)" maxLength={500} rows={2} value={details} onChange={e => setDetails(e.target.value)} placeholder="Details (optional)" className="w-full rounded-lg border border-line bg-raised px-3 py-2 text-sm outline-none" />
       {report.error && <p role="alert" className="text-xs text-danger">Could not send the report. Please try again.</p>}
-      <button disabled={report.isPending} className="h-9 rounded-full bg-raised px-4 text-xs font-bold text-fg hover:bg-heart disabled:opacity-60">{report.isPending ? "Sending…" : "Send report"}</button>
+      <button disabled={report.isPending} className="h-9 rounded-full bg-raised px-4 text-xs font-bold text-fg hover:bg-heart disabled:opacity-60 press">{report.isPending ? "Sending…" : "Send report"}</button>
     </form>}
   </div>;
 }

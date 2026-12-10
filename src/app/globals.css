@@ -85,7 +85,8 @@ button, a, select { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--brand-text); outline-offset: 2px; }
 
 /* Game "stories": gradient ring like Instagram, Snapchat yellow when picked. */
-.story-ring { background: conic-gradient(from 210deg, var(--brand), #c084fc, var(--brand)); }
+@property --ring-angle { syntax: "<angle>"; initial-value: 210deg; inherits: false; }
+.story-ring { background: conic-gradient(from var(--ring-angle), var(--brand), #c084fc, var(--brand)); transition: transform .3s cubic-bezier(.2,.9,.3,1.4); }
 .story-ring[data-active="true"] { background: var(--color-spark); }
 
 /* Flame "like": big burst over the video + a pop on the button. */
@@ -99,6 +100,34 @@ button, a, select { -webkit-tap-highlight-color: transparent; }
   100% { opacity: 0; transform: scale(1.1) translateY(-40px); }
 }
 @keyframes flame-pop { 0% { transform: scale(1); } 35% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+/* Hover and press system. Hover effects only on devices that can hover;
+   unlayered on purpose so they win over Tailwind's color utilities. */
+.press { transition: transform .16s cubic-bezier(.2,.9,.3,1.3), background-color .2s, color .2s, border-color .2s, box-shadow .25s; }
+.press:active:not(:disabled) { transform: scale(.95); }
+.btn-icon svg, .theme-toggle svg { transition: transform .3s cubic-bezier(.2,.9,.3,1.5); }
+.card-hover { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.nav-pill svg { transition: transform .3s cubic-bezier(.2,.9,.3,1.5); }
+@media (hover: hover) {
+  /* Filled purple buttons lift and glow. */
+  .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 26px -12px color-mix(in oklab, var(--brand) 90%, transparent); }
+  /* Outlined buttons fill in. */
+  .btn-outline:hover:not(:disabled) { background: var(--brand); border-color: var(--brand); color: var(--color-brand-fg); }
+  /* Round icon buttons get a soft disc and the icon bounces up a bit. */
+  .btn-icon:hover:not(:disabled) { background: var(--raised); }
+  .btn-icon:hover:not(:disabled) svg { transform: scale(1.14); }
+  .theme-toggle:hover svg { transform: rotate(45deg) scale(1.1); }
+  .flame-btn:hover:not(:disabled) svg { animation: flame-wiggle .55s ease-in-out; }
+  /* Nav pills: soft background, icon nudges up. */
+  .nav-pill:not([data-active="true"]):hover { background: var(--raised); color: var(--fg); }
+  .nav-pill:hover svg { transform: translateY(-2px); }
+  /* Cards you can open lift with a purple edge. */
+  .card-hover:hover { transform: translateY(-3px); border-color: color-mix(in oklab, var(--brand) 50%, transparent); box-shadow: 0 18px 40px -22px color-mix(in oklab, var(--brand) 70%, transparent); }
+  /* Game stories: the ring spins and grows. */
+  .story:hover .story-ring { transform: scale(1.07); animation: ring-spin 1.4s linear infinite; }
+}
+@keyframes ring-spin { to { --ring-angle: 570deg; } }
+@keyframes flame-wiggle { 0%,100% { transform: rotate(0) scale(1); } 30% { transform: rotate(-12deg) scale(1.15); } 60% { transform: rotate(9deg) scale(1.1); } }
 
 /* Horizontal scrollers without a visible scrollbar. */
 .no-scrollbar { scrollbar-width: none; }

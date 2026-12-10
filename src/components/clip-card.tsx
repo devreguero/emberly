@@ -49,8 +49,8 @@ export function ClipCard({ clip }: { clip: Clip }) {
 
     <div className="px-4 pb-4 pt-2">
       <div className="-ml-2 flex items-center">
-        <button onClick={toggleFlame} disabled={like.isPending} aria-pressed={liked} aria-label={liked?"Remove flame":"Give a flame"} className={`grid size-11 place-items-center rounded-full transition active:scale-90 ${liked?"text-ember":"text-fg hover:text-ember"}`}><Flame key={burst||"idle"} size={26} fill={liked?"currentColor":"none"} className={burst?"flame-pop":""}/></button>
-        <button onClick={()=>setShowComments(!showComments)} aria-expanded={showComments} aria-label={`${clip._count.comments} comments`} className="grid size-11 place-items-center rounded-full text-fg transition hover:text-muted"><MessageCircle size={24}/></button>
+        <button onClick={toggleFlame} disabled={like.isPending} aria-pressed={liked} aria-label={liked?"Remove flame":"Give a flame"} className={`flame-btn grid size-11 place-items-center rounded-full transition active:scale-90 ${liked?"text-ember":"text-fg hover:text-ember"} press btn-icon`}><Flame key={burst||"idle"} size={26} fill={liked?"currentColor":"none"} className={burst?"flame-pop":""}/></button>
+        <button onClick={()=>setShowComments(!showComments)} aria-expanded={showComments} aria-label={`${clip._count.comments} comments`} className="grid size-11 place-items-center rounded-full text-fg transition hover:text-muted press btn-icon"><MessageCircle size={24}/></button>
       </div>
       <div className="text-sm font-bold">{clip.likes} {clip.likes===1?"like":"likes"}</div>
       <h2 className="mt-1 text-[15px] leading-snug"><Link href={`/profile/${clip.user.id}`} className="mr-1.5 font-bold">{clip.user.name ?? "Player"}</Link>{clip.title}</h2>
@@ -59,11 +59,11 @@ export function ClipCard({ clip }: { clip: Clip }) {
       {showComments&&<div className="mt-3">{comments.isLoading?<p role="status" className="text-sm text-muted">Loading comments…</p>
         :comments.isError?<p role="alert" className="text-sm text-danger">Could not load comments. <button onClick={()=>comments.refetch()} className="font-bold underline">Try again</button></p>
         :!comments.data?.length?<p className="text-sm text-muted">No comments yet. Start the conversation.</p>
-        :<ul className="space-y-3">{comments.data.map(c=><li key={c.id} className="flex items-start gap-2.5"><Link href={`/profile/${c.user.id}`}><Avatar name={c.user.name} image={c.user.image} size="size-8"/></Link><div className="min-w-0 flex-1 rounded-[18px] rounded-tl-md bg-raised px-3.5 py-2"><div className="flex items-baseline gap-2 text-xs"><Link href={`/profile/${c.user.id}`} className="font-bold">{c.user.name??"Player"}</Link><span className="text-faint">{when(c.createdAt)}</span></div><p className="break-words text-sm">{c.text}</p></div>{c.user.id===me&&<button onClick={()=>deleteComment.mutate({id:c.id})} disabled={deleteComment.isPending} aria-label="Delete comment" className="grid size-8 shrink-0 place-items-center rounded-full text-faint hover:bg-raised hover:text-danger"><Trash2 size={14}/></button>}</li>)}</ul>}</div>}
+        :<ul className="space-y-3">{comments.data.map(c=><li key={c.id} className="flex items-start gap-2.5"><Link href={`/profile/${c.user.id}`}><Avatar name={c.user.name} image={c.user.image} size="size-8"/></Link><div className="min-w-0 flex-1 rounded-[18px] rounded-tl-md bg-raised px-3.5 py-2"><div className="flex items-baseline gap-2 text-xs"><Link href={`/profile/${c.user.id}`} className="font-bold">{c.user.name??"Player"}</Link><span className="text-faint">{when(c.createdAt)}</span></div><p className="break-words text-sm">{c.text}</p></div>{c.user.id===me&&<button onClick={()=>deleteComment.mutate({id:c.id})} disabled={deleteComment.isPending} aria-label="Delete comment" className="grid size-8 shrink-0 place-items-center rounded-full text-faint hover:bg-raised hover:text-danger press btn-icon"><Trash2 size={14}/></button>}</li>)}</ul>}</div>}
 
       <div className="mt-3 flex items-center gap-2">
         <input value={comment} onChange={e=>setComment(e.target.value)} onKeyDown={e=>e.key==="Enter"&&send()} aria-label="Add a comment" placeholder="Add a comment…" className="h-11 min-w-0 flex-1 rounded-full bg-raised px-4 text-sm outline-none placeholder:text-faint focus:ring-2 focus:ring-brand"/>
-        <button aria-label="Post comment" disabled={!comment.trim()||addComment.isPending} onClick={send} className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-brand-fg transition hover:bg-brand-hover disabled:opacity-40"><Send size={17}/></button>
+        <button aria-label="Post comment" disabled={!comment.trim()||addComment.isPending} onClick={send} className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-brand-fg transition hover:bg-brand-hover disabled:opacity-40 press btn-primary btn-icon"><Send size={17}/></button>
       </div>
     </div>
   </article>;

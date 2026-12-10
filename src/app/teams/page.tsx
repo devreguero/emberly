@@ -26,7 +26,7 @@ export default function TeamsPage() {
 
   return <>
     <PageTitle title="Find your team." description="Post what you’re looking for or join a squad for the game you want to play.">
-      <button onClick={() => signedIn ? setCreating(!creating) : router.push("/login?callbackUrl=/teams")} aria-expanded={creating} className="flex h-11 items-center gap-2 rounded-full bg-brand text-brand-fg px-4 text-sm font-bold hover:bg-brand-hover"><Plus size={16} /> Post</button>
+      <button onClick={() => signedIn ? setCreating(!creating) : router.push("/login?callbackUrl=/teams")} aria-expanded={creating} className="flex h-11 items-center gap-2 rounded-full bg-brand text-brand-fg px-4 text-sm font-bold hover:bg-brand-hover press btn-primary"><Plus size={16} /> Post</button>
     </PageTitle>
 
     {creating && <CreatePost games={games.data ?? []} onDone={id => router.push(`/teams/${id}`)} />}
@@ -40,7 +40,7 @@ export default function TeamsPage() {
     {posts.isLoading ? <div role="status" aria-label="Loading teams" className="h-40 animate-pulse rounded-2xl bg-raised" />
       : posts.isError ? <div role="alert" className="rounded-2xl border border-line bg-raised px-6 py-12 text-center text-sm text-fg">Could not load teams. <button onClick={() => posts.refetch()} className="font-bold text-brand-text underline">Try again</button></div>
       : !posts.data?.length ? <div className="rounded-2xl bg-surface px-6 py-16 text-center"><Swords className="mx-auto mb-4 text-brand-text" /><h2 className="font-bold">No open teams{game || platform || region ? " for these filters" : " yet"}</h2><p className="mt-2 text-sm text-muted">Be the first: post what you’re looking for.</p></div>
-      : <ul className="grid gap-3 sm:grid-cols-2">{posts.data.map(p => <li key={p.id}><Link href={`/teams/${p.id}`} className="block h-full rounded-2xl border border-line bg-surface p-4 transition hover:border-brand/40">
+      : <ul className="grid gap-3 sm:grid-cols-2">{posts.data.map(p => <li key={p.id}><Link href={`/teams/${p.id}`} className="card-hover block h-full rounded-2xl border border-line bg-surface p-4">
           <div className="flex items-start justify-between gap-3"><h2 className="font-bold leading-tight">{p.title}</h2><GameTag>{p.game.name}</GameTag></div>
           {p.description && <p className="mt-2 line-clamp-2 text-sm text-muted">{p.description}</p>}
           <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted">{[p.platform, p.region, p.rank].filter(Boolean).map(t => <span key={t}>{t}</span>)}</div>
@@ -68,6 +68,6 @@ function CreatePost({ games, onDone }: { games: { slug: string; name: string }[]
       <input type="number" min={1} max={9} required value={form.slots} onChange={e => set({ slots: Number(e.target.value) })} className={`${field} w-20`} />
     </label>
     {create.error && <p role="alert" className="text-xs text-danger sm:col-span-2">{create.error.message}</p>}
-    <button disabled={create.isPending} className="h-11 rounded-full bg-brand text-brand-fg hover:bg-brand-hover text-sm font-bold disabled:opacity-50 sm:col-span-2">{create.isPending ? "Posting…" : "Post — visible for 7 days"}</button>
+    <button disabled={create.isPending} className="h-11 rounded-full bg-brand text-brand-fg hover:bg-brand-hover text-sm font-bold disabled:opacity-50 sm:col-span-2 press btn-primary">{create.isPending ? "Posting…" : "Post — visible for 7 days"}</button>
   </form>;
 }

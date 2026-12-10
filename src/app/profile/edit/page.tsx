@@ -68,7 +68,7 @@ export default function EditProfilePage() {
           })}</ul>}
       </fieldset>
       {save.error && <p role="alert" className="text-xs text-danger">{save.error.message}</p>}
-      <button disabled={save.isPending} className="h-12 w-full rounded-full bg-brand text-brand-fg text-sm font-bold hover:bg-brand-hover disabled:opacity-60">{save.isPending ? "Saving…" : "Save profile"}</button>
+      <button disabled={save.isPending} className="h-12 w-full rounded-full bg-brand text-brand-fg text-sm font-bold hover:bg-brand-hover disabled:opacity-60 press btn-primary">{save.isPending ? "Saving…" : "Save profile"}</button>
     </form>
   </div>;
 }

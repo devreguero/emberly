@@ -42,7 +42,7 @@ export default function TeamPage() {
       {!p.isAuthor && <div className="mt-5">
         {p.myStatus === "accepted" ? <p role="status" className="rounded-xl bg-raised p-3 text-sm text-success">You’re in this team! 🎮</p>
           : p.myStatus === "declined" ? <p role="status" className="rounded-xl bg-raised p-3 text-sm text-muted">The author declined your request.</p>
-          : p.isOpen && p.freeSlots > 0 && <button onClick={() => signedIn ? join.mutate({ id }) : router.push(`/login?callbackUrl=/teams/${id}`)} disabled={join.isPending} className="h-12 w-full rounded-full bg-brand text-brand-fg text-sm font-bold hover:bg-brand-hover disabled:opacity-60">{join.isPending ? "Sending…" : p.myStatus === "pending" ? "Request sent — open chat" : "I want to join"}</button>}
+          : p.isOpen && p.freeSlots > 0 && <button onClick={() => signedIn ? join.mutate({ id }) : router.push(`/login?callbackUrl=/teams/${id}`)} disabled={join.isPending} className="h-12 w-full rounded-full bg-brand text-brand-fg text-sm font-bold hover:bg-brand-hover disabled:opacity-60 press btn-primary">{join.isPending ? "Sending…" : p.myStatus === "pending" ? "Request sent — open chat" : "I want to join"}</button>}
       </div>}
       {error && <p role="alert" className="mt-3 text-xs text-danger">{error.message}</p>}
     </article>

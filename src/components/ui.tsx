@@ -9,7 +9,7 @@ export function SelectGame({ games, value, onChange }: { games: {slug:string;nam
 
 /** Latest | Top switch at the top of the feed. */
 export function FeedTabs({ active }: { active: "latest" | "top" }) {
-  const tab = (key: "latest" | "top", href: string, label: string) => <Link href={href} aria-current={active === key ? "page" : undefined} className={`grid h-9 place-items-center rounded-full px-4 text-sm font-bold transition ${active === key ? "bg-fg text-bg" : "text-muted hover:text-fg"}`}>{label}</Link>;
+  const tab = (key: "latest" | "top", href: string, label: string) => <Link href={href} aria-current={active === key ? "page" : undefined} className={`grid h-9 place-items-center rounded-full px-4 text-sm font-bold transition ${active === key ? "bg-fg text-bg" : "text-muted hover:bg-raised hover:text-fg"} press`}>{label}</Link>;
   return <nav aria-label="Feed" className="flex w-fit rounded-full bg-surface p-1">{tab("latest", "/", "Latest")}{tab("top", "/top", "Top")}</nav>;
 }
 
@@ -19,7 +19,7 @@ export function GameStories({ games, value, onChange }: { games: { slug: string;
   return <div role="group" aria-label="Filter by game" className="no-scrollbar -mx-4 mb-6 flex gap-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
     {games.map(g => {
       const active = value === g.slug;
-      return <button key={g.slug} onClick={() => onChange(active ? "" : g.slug)} aria-pressed={active} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5">
+      return <button key={g.slug} onClick={() => onChange(active ? "" : g.slug)} aria-pressed={active} className="story flex w-[72px] shrink-0 flex-col items-center gap-1.5">
         <span data-active={active} className="story-ring grid size-[68px] place-items-center rounded-full p-[3px]">
           <span className="grid size-full place-items-center rounded-full border-[3px] border-bg bg-surface font-display text-lg font-bold text-fg">{initials(g.name)}</span>
         </span>
