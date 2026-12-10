@@ -17,8 +17,13 @@ export function GameIcon({ slug, name, className = "size-6 rounded-full" }: { sl
 
 export function GameTag({ children, slug }: { children: React.ReactNode; slug?: string }) { return <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand/10 py-1 pr-3 text-xs font-bold text-brand-text ${slug ? "pl-1" : "pl-3"}`}>{slug && <GameIcon slug={slug} name={String(children)} className="size-5 rounded-full" />}{children}</span>; }
 export function Avatar({ name, image, size="size-9" }: { name?: string | null; image?: string | null; size?: string }) { return <img src={image ?? `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(name ?? "player")}`} alt={name ?? "Player"} className={`${size} shrink-0 rounded-full bg-raised object-cover`} />; }
-/** The profile banner: the player's avatar blurred under a purple tint (until custom banners exist). */
-export function ProfileBanner({ name, image, className = "" }: { name?: string | null; image?: string | null; className?: string }) {
+/** The profile banner: art from the player's main game (public/banners, 1200x480), or their avatar
+ *  blurred under a purple tint when they have no game yet. Custom banners need uploads (SCRUM-26). */
+export function ProfileBanner({ name, image, game, className = "" }: { name?: string | null; image?: string | null; game?: string; className?: string }) {
+  if (game && GAME_IMAGES.has(game)) return <div aria-hidden className={cn("relative overflow-hidden bg-raised", className)}>
+    <img src={`/banners/${game}.jpg`} alt="" className="absolute inset-0 size-full object-cover" />
+    <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
+  </div>;
   return <div aria-hidden className={cn("relative overflow-hidden bg-brand", className)}>
     <img src={image ?? `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(name ?? "player")}`} alt="" className="absolute inset-0 size-full scale-125 object-cover opacity-60 blur-2xl" />
     <div className="absolute inset-0 bg-brand/45 mix-blend-multiply" />

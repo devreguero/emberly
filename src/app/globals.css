@@ -83,7 +83,8 @@ body {
 }
 
 ::selection { background: color-mix(in oklab, var(--brand) 35%, transparent); }
-input, select, button, textarea { font: inherit; }
+/* In the base layer so Tailwind text utilities (text-xs, font-bold...) still apply to controls. */
+@layer base { input, select, button, textarea { font: inherit; } }
 button, a, select { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--brand-text); outline-offset: 2px; }
 

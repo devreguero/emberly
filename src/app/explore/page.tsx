@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Check, Compass, Search, UserPlus, Users, X } from "lucide-react";
+import { Check, Compass, Plus, Search, Users, X } from "lucide-react";
 import { api } from "@/trpc/react";
 import { Avatar, GameTag, PageTitle, ProfileBanner } from "@/components/ui";
 import { GameSelect } from "@/components/game-select";
@@ -37,27 +37,26 @@ export default function ExplorePage() {
 
     {filtering && users.data && <p role="status" className="mb-4 text-sm text-muted">{users.data.length === 1 ? "1 player" : `${users.data.length} players`}{q && <> matching “<b className="text-fg">{q}</b>”</>}</p>}
 
-    {users.isLoading ? <div role="status" aria-label="Loading players" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map(i => <div key={i} className="h-64 animate-pulse rounded-[28px] bg-surface" />)}</div>
+    {users.isLoading ? <div role="status" aria-label="Loading players" className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">{[0, 1, 2, 3].map(i => <div key={i} className="h-52 animate-pulse rounded-[28px] bg-surface" />)}</div>
       : users.isError ? <div role="alert" className="rounded-[28px] bg-surface px-6 py-12 text-center text-sm">Could not load players. <button onClick={() => users.refetch()} className="font-bold text-brand-text underline">Try again</button></div>
-      : users.data?.length ? <div className={`grid gap-4 transition-opacity sm:grid-cols-2 lg:grid-cols-3 ${users.isFetching ? "opacity-60" : ""}`}>
+      : users.data?.length ? <div className={`grid grid-cols-2 gap-3 transition-opacity md:grid-cols-3 lg:grid-cols-4 ${users.isFetching ? "opacity-60" : ""}`}>
           {users.data.map(u => {
             const following = Boolean(u.followers?.length);
-            return <article key={u.id} className="card-hover relative overflow-hidden rounded-[28px] border border-line bg-surface">
+            return <article key={u.id} className="card-hover relative overflow-hidden rounded-[24px] border border-line bg-surface">
               {/* The player's banner fills the card and fades into it, so text stays readable. */}
-              <ProfileBanner name={u.name} image={u.image} className="absolute inset-0" />
+              <ProfileBanner name={u.name} image={u.image} game={u.games[0]?.game.slug} className="absolute inset-0 opacity-55" />
               <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-transparent from-15% via-surface/55 via-45% to-surface to-75%" />
-              <div className="relative p-5 pt-14">
-                <div className="flex items-end justify-between gap-3">
-                  <Link href={`/profile/${u.id}`} className="rounded-full border-4 border-surface"><Avatar name={u.name} image={u.image} size="size-16" /></Link>
-                  <button onClick={() => follow.mutate({ userId: u.id })} disabled={follow.isPending} aria-pressed={following} aria-label={following ? `Unfollow ${u.name ?? "player"}` : `Follow ${u.name ?? "player"}`}
-                    className={`press flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-bold transition disabled:opacity-60 ${following ? "bg-raised text-fg" : "btn-primary bg-brand text-brand-fg hover:bg-brand-hover"}`}>
-                    {following ? <><Check size={14} />Following</> : <><UserPlus size={14} />Follow</>}
-                  </button>
-                </div>
-                <Link href={`/profile/${u.id}`} className="mt-3 block truncate text-lg font-extrabold tracking-tight hover:text-brand-text">{u.name ?? "Player"}</Link>
-                <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted"><Users size={13} />{u._count.followers} {u._count.followers === 1 ? "follower" : "followers"}</div>
-                <p className="mt-3 line-clamp-2 min-h-10 text-sm leading-5 text-muted">{u.bio || "Here to play, meet new people and share some highlights."}</p>
-                {u.games.length > 0 && <div className="mt-4 flex flex-wrap gap-1.5">{u.games.slice(0, 3).map(({ game: g }) => <GameTag key={g.slug} slug={g.slug}>{g.name}</GameTag>)}{u.games.length > 3 && <GameTag>+{u.games.length - 3}</GameTag>}</div>}
+              {/* Frosted pill over the banner: readable on any photo, in both themes. */}
+              <button onClick={() => follow.mutate({ userId: u.id })} disabled={follow.isPending} aria-pressed={following} aria-label={following ? `Unfollow ${u.name ?? "player"}` : `Follow ${u.name ?? "player"}`}
+                className={`press absolute right-2.5 top-2.5 z-10 flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-bold ring-1 backdrop-blur-md transition disabled:opacity-60 ${following ? "bg-white text-black ring-white" : "bg-black/45 text-white ring-white/25 hover:bg-brand hover:ring-brand"}`}>
+                {following ? <><Check size={13} strokeWidth={3} />Following</> : <><Plus size={14} strokeWidth={3} />Follow</>}
+              </button>
+              <div className="relative p-3.5 pt-12 sm:p-4 sm:pt-12">
+                <Link href={`/profile/${u.id}`} className="inline-block rounded-full border-[3px] border-surface"><Avatar name={u.name} image={u.image} size="size-12" /></Link>
+                <Link href={`/profile/${u.id}`} className="mt-2 block truncate text-[15px] font-extrabold tracking-tight hover:text-brand-text">{u.name ?? "Player"}</Link>
+                <div className="flex items-center gap-1 text-[11px] text-muted"><Users size={12} />{u._count.followers} {u._count.followers === 1 ? "follower" : "followers"}</div>
+                <p className="mt-2 line-clamp-2 min-h-8 text-xs leading-4 text-muted">{u.bio || "Here to play, meet new people and share some highlights."}</p>
+                {u.games.length > 0 && <div className="mt-3 flex flex-wrap gap-1">{u.games.slice(0, 2).map(({ game: g }) => <GameTag key={g.slug} slug={g.slug}>{g.name}</GameTag>)}{u.games.length > 2 && <GameTag>+{u.games.length - 2}</GameTag>}</div>}
               </div>
             </article>;
           })}

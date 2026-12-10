@@ -45,7 +45,7 @@ export default function ProfilePage() {
   return <div className="mx-auto max-w-[620px]">
     <section className="text-center">
       {/* Cover: the player's own avatar, blurred and tinted purple. */}
-      <ProfileBanner name={p.name} image={p.image} className="-mx-4 -mt-2 h-44 rounded-b-[36px] sm:mx-0 sm:mt-0 sm:h-52 sm:rounded-[36px]" />
+      <ProfileBanner name={p.name} image={p.image} game={p.games[0]?.game.slug} className="-mx-4 -mt-2 h-44 rounded-b-[36px] sm:mx-0 sm:mt-0 sm:h-52 sm:rounded-[36px]" />
 
       <div className="relative -mt-12 flex items-end justify-center gap-6">
         <button onClick={share} aria-label="Copy profile link" title="Copy profile link" className={`${circle} mb-1`}>{copied ? <Check size={19} className="text-success" /> : <Share2 size={19} />}</button>
