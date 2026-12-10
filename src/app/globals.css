@@ -44,7 +44,7 @@
   --brand-hover: #8b5cf6;
   --brand-text: #c4b5fd;
   --heart: #ff3b5c;
-  --ember: #ff7a2f;
+  --ember: #a855f7;
   --danger: #fda4af;
   --success: #6ee7b7;
 }
@@ -63,7 +63,7 @@
   --brand-hover: #6d28d9;
   --brand-text: #6d28d9;
   --heart: #e11d48;
-  --ember: #ea580c;
+  --ember: #7c3aed;
   --danger: #be123c;
   --success: #047857;
 }
@@ -87,6 +87,18 @@ button, a, select { -webkit-tap-highlight-color: transparent; }
 /* Game "stories": gradient ring like Instagram, Snapchat yellow when picked. */
 .story-ring { background: conic-gradient(from 210deg, var(--brand), #c084fc, var(--brand)); }
 .story-ring[data-active="true"] { background: var(--color-spark); }
+
+/* Flame "like": big burst over the video + a pop on the button. */
+.flame-burst { animation: flame-burst 900ms cubic-bezier(.2,.9,.3,1.2) forwards; filter: drop-shadow(0 6px 24px color-mix(in oklab, var(--ember) 60%, transparent)); }
+.flame-pop { animation: flame-pop 450ms cubic-bezier(.2,.9,.3,1.4); }
+@keyframes flame-burst {
+  0% { opacity: 0; transform: scale(.3) rotate(-12deg); }
+  25% { opacity: 1; transform: scale(1.15) rotate(6deg); }
+  45% { transform: scale(.95) rotate(0); }
+  75% { opacity: 1; transform: scale(1) translateY(0); }
+  100% { opacity: 0; transform: scale(1.1) translateY(-40px); }
+}
+@keyframes flame-pop { 0% { transform: scale(1); } 35% { transform: scale(1.35); } 100% { transform: scale(1); } }
 
 /* Horizontal scrollers without a visible scrollbar. */
 .no-scrollbar { scrollbar-width: none; }

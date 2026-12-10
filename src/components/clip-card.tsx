@@ -25,9 +25,14 @@ export function ClipCard({ clip }: { clip: Clip }) {
   const embed=parsed&&host?embedUrl(parsed,host):null;
   const source=parsed?providerName[parsed.provider]:"source";
   const liked=!!clip.likers?.length;
+  // TikTok-style: a big flame bursts over the video when a flame is given.
+  // Double-click on the post also gives one (never takes it back). The embedded
+  // player itself can't be double-clicked: YouTube/Twitch iframes swallow clicks.
+  const [burst,setBurst]=useState(0);
+  const toggleFlame=()=>{ if(!liked) setBurst(Date.now()); like.mutate({clipId:clip.id}); };
   const send=()=>comment.trim()&&addComment.mutate({clipId:clip.id,text:comment});
 
-  return <article className="overflow-hidden rounded-[28px] bg-surface">
+  return <article onDoubleClick={e=>{ if(liked||like.isPending||(e.target as HTMLElement).closest("input,button,a")) return; window.getSelection()?.removeAllRanges(); toggleFlame(); }} className="overflow-hidden rounded-[28px] bg-surface">
     <header className="flex items-center gap-3 px-4 py-3">
       <Link href={`/profile/${clip.user.id}`} className="flex min-w-0 items-center gap-2.5">
         <Avatar name={clip.user.name} image={clip.user.image} size="size-10" />
@@ -39,11 +44,12 @@ export function ClipCard({ clip }: { clip: Clip }) {
     <div className="relative mx-3 aspect-video overflow-hidden rounded-[20px] bg-black">
       {embed?<iframe src={embed} title={clip.title} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen className="absolute inset-0 size-full"/>
         :<div className="absolute inset-0 grid place-items-center text-center text-white">{parsed&&!host?null:<div><div className="mb-3 text-sm text-white/70">This clip can’t be played here</div><a href={clip.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-bold text-black">Watch on {source} <ExternalLink size={14}/></a></div>}</div>}
+      {burst>0&&<span key={burst} onAnimationEnd={()=>setBurst(0)} aria-hidden className="flame-burst pointer-events-none absolute inset-0 grid place-items-center text-ember"><Flame size={110} fill="currentColor" strokeWidth={1.5}/></span>}
     </div>
 
     <div className="px-4 pb-4 pt-2">
       <div className="-ml-2 flex items-center">
-        <button onClick={()=>like.mutate({clipId:clip.id})} disabled={like.isPending} aria-pressed={liked} aria-label={liked?"Remove flame":"Give a flame"} className={`grid size-11 place-items-center rounded-full transition active:scale-90 ${liked?"text-ember":"text-fg hover:text-ember"}`}><Flame size={26} fill={liked?"currentColor":"none"}/></button>
+        <button onClick={toggleFlame} disabled={like.isPending} aria-pressed={liked} aria-label={liked?"Remove flame":"Give a flame"} className={`grid size-11 place-items-center rounded-full transition active:scale-90 ${liked?"text-ember":"text-fg hover:text-ember"}`}><Flame key={burst||"idle"} size={26} fill={liked?"currentColor":"none"} className={burst?"flame-pop":""}/></button>
         <button onClick={()=>setShowComments(!showComments)} aria-expanded={showComments} aria-label={`${clip._count.comments} comments`} className="grid size-11 place-items-center rounded-full text-fg transition hover:text-muted"><MessageCircle size={24}/></button>
       </div>
       <div className="text-sm font-bold">{clip.likes} {clip.likes===1?"like":"likes"}</div>
