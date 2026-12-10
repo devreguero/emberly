@@ -16,7 +16,7 @@ export function FeedTabs({ active }: { active: "latest" | "top" }) {
 /** Games as Instagram-style stories: the ring turns yellow on the picked game. Picking again clears it. */
 export function GameStories({ games, value, onChange }: { games: { slug: string; name: string }[]; value: string; onChange: (v: string) => void }) {
   if (!games.length) return null;
-  return <div role="group" aria-label="Filter by game" className="no-scrollbar -mx-4 mb-6 flex gap-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+  return <div role="group" aria-label="Filter by game" className="no-scrollbar -mx-4 -mt-2 mb-4 flex gap-4 overflow-x-auto px-4 pb-2 pt-2 sm:-mx-2 sm:px-2">
     {games.map(g => {
       const active = value === g.slug;
       return <button key={g.slug} onClick={() => onChange(active ? "" : g.slug)} aria-pressed={active} className="story flex w-[72px] shrink-0 flex-col items-center gap-1.5">
