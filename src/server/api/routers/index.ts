@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { parseClipUrl, weekRange } from "@/clip-url";
+import { hashPassword, PASSWORD_MAX, PASSWORD_MIN } from "@/password";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "@/server/api/trpc";
 
 export const appRouter = createTRPCRouter({
@@ -48,6 +49,16 @@ export const appRouter = createTRPCRouter({
       const user = await ctx.db.user.findUnique({ where: { id: input.id }, include: { games: { include: { game: true } }, clips: { include: { game: true, _count: { select: { comments: true } }, likers: { where: { userId: ctx.session?.user?.id ?? "" }, select: { userId: true } } }, orderBy: { createdAt: "desc" } }, _count: { select: { followers: true, following: true } }, ...(ctx.session?.user?.id ? { followers: { where: { followerId: ctx.session.user.id }, select: { followerId: true } } } : {}) } });
       if (!user) throw new TRPCError({ code: "NOT_FOUND" });
       return user;
+    }),
+    register: publicProcedure.input(z.object({
+      name: z.string().trim().min(2).max(40),
+      email: z.string().trim().toLowerCase().email().max(254),
+      password: z.string().min(PASSWORD_MIN).max(PASSWORD_MAX),
+    })).mutation(async ({ ctx, input }) => {
+      // ponytail: no rate limit on sign-up yet; add one before launch (SCRUM-10).
+      if (await ctx.db.user.findUnique({ where: { email: input.email }, select: { id: true } })) throw new TRPCError({ code: "CONFLICT", message: "An account with this email already exists. Sign in instead." });
+      await ctx.db.user.create({ data: { name: input.name, email: input.email, passwordHash: await hashPassword(input.password) } });
+      return { success: true };
     }),
     updateProfile: protectedProcedure.input(z.object({
       name: z.string().trim().min(2).max(40),

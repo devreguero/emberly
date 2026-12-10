@@ -5,7 +5,7 @@ Emberly is a dark, mobile-first gaming community MVP built with Next.js 15, Type
 ## Local setup
 
 1. Install Node.js 20+ and npm.
-2. Copy `.env.example` to `.env` and set `DATABASE_URL`, `AUTH_SECRET`, Google OAuth credentials, and a Resend API key. Configure `http://localhost:3000/api/auth/callback/google` as the Google OAuth callback URL.
+2. Copy `.env.example` to `.env` and set `DATABASE_URL` and `AUTH_SECRET`. Email + password sign-up works with just these. Optional: Google OAuth credentials (callback `http://localhost:3000/api/auth/callback/google`) and a Resend API key for magic links.
 3. Install dependencies with `npm install`.
 4. Apply the committed migrations with `npx prisma migrate deploy` (or `npx prisma migrate dev` while developing), then `npm run db:generate`.
 5. Add the common games with `npm run db:seed`.
