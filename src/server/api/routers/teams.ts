@@ -118,13 +118,4 @@ export const teamRouter = createTRPCRouter({
     if (input.accept) await notify(ctx.db, { userId: input.userId, type: "team_accepted", actorId: ctx.userId, teamPostId: post.id });
     return { success: true, freeSlots: post.freeSlots - (input.accept ? 1 : 0) };
   }),
-
-  /** My posts and the teams I asked to join. */
-  mine: protectedProcedure.query(async ({ ctx }) => {
-    const [posts, requests] = await Promise.all([
-      ctx.db.teamPost.findMany({ where: { authorId: ctx.userId }, include: { game: true, _count: { select: { members: true } } }, orderBy: { createdAt: "desc" }, take: 20 }),
-      ctx.db.teamMember.findMany({ where: { userId: ctx.userId }, include: { post: { include: { game: true } } }, orderBy: { createdAt: "desc" }, take: 20 }),
-    ]);
-    return { posts, requests };
-  }),
 });
