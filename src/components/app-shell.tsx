@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Gamepad2, LogIn, MessageCircle, Trophy, UserRound, Zap } from "lucide-react";
+import { Bell, Compass, Gamepad2, LogIn, MessageCircle, Send, Trophy, UserRound, Zap } from "lucide-react";
+import { api } from "@/trpc/react";
 import { signOut, useSession } from "next-auth/react";
 
 const links = [
@@ -38,6 +39,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <div className="flex items-center gap-2">
             {session?.user ? <>
+              <Inbox />
               <Link href={`/profile/${session.user.id}`} className="flex items-center gap-2 rounded-xl p-1.5 pr-2.5 transition hover:bg-white/[.06]">
                 <img src={session.user.image ?? `https://api.dicebear.com/9.x/avataaars/svg?seed=${session.user.name}`} alt="" className="size-8 rounded-full bg-zinc-800 ring-1 ring-white/10" />
                 <span className="hidden max-w-28 truncate text-sm font-semibold sm:block">{session.user.name ?? "Player"}</span>
@@ -68,4 +70,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </nav>
     </div>
   );
+}
+
+/** Messages and notifications icons with unread badges (polled; no realtime service). */
+function Inbox() {
+  const path = usePathname();
+  const poll = { refetchInterval: 15_000, refetchOnWindowFocus: true };
+  const messages = api.chat.unreadCount.useQuery(undefined, poll);
+  const notifications = api.notification.unreadCount.useQuery(undefined, poll);
+  const item = (href: string, label: string, Icon: typeof Bell, count = 0) =>
+    <Link href={href} aria-label={count ? `${label} (${count} unread)` : label} aria-current={path.startsWith(href) ? "page" : undefined} className={`relative grid size-10 place-items-center rounded-xl transition hover:bg-white/[.06] ${path.startsWith(href) ? "text-violet-300" : "text-zinc-400"}`}>
+      <Icon size={19} />
+      {count > 0 && <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-black leading-4 text-white">{count > 99 ? "99+" : count}</span>}
+    </Link>;
+  return <>{item("/notifications", "Notifications", Bell, notifications.data)}{item("/messages", "Messages", Send, messages.data)}</>;
 }

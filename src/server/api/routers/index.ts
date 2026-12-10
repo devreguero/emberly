@@ -3,6 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { parseClipUrl, weekRange } from "@/clip-url";
 import { hashPassword, PASSWORD_MAX, PASSWORD_MIN } from "@/password";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "@/server/api/trpc";
+import { blockedIds, chatRouter, isBlocked, notificationRouter, notify, notifyIfTop, safetyRouter } from "./social";
 
 export const appRouter = createTRPCRouter({
   game: createTRPCRouter({ all: publicProcedure.query(({ ctx }) => ctx.db.game.findMany({ orderBy: { name: "asc" } })) }),
@@ -17,9 +18,24 @@ export const appRouter = createTRPCRouter({
     like: protectedProcedure.input(z.object({ clipId: z.string() })).mutation(async ({ ctx, input }) => {
       const key = { userId_clipId: { userId: ctx.userId, clipId: input.clipId } };
       const existing = await ctx.db.clipLike.findUnique({ where: key });
-      return existing ? ctx.db.$transaction([ctx.db.clipLike.delete({ where: key }), ctx.db.clip.update({ where: { id: input.clipId }, data: { likes: { decrement: 1 } }, select: { likes: true } })]).then(([, clip]) => ({ liked: false, likes: clip.likes })) : ctx.db.$transaction([ctx.db.clipLike.create({ data: { userId: ctx.userId, clipId: input.clipId } }), ctx.db.clip.update({ where: { id: input.clipId }, data: { likes: { increment: 1 } }, select: { likes: true } })]).then(([, clip]) => ({ liked: true, likes: clip.likes }));
+      if (existing) {
+        const [, clip] = await ctx.db.$transaction([ctx.db.clipLike.delete({ where: key }), ctx.db.clip.update({ where: { id: input.clipId }, data: { likes: { decrement: 1 } }, select: { likes: true } })]);
+        return { liked: false, likes: clip.likes };
+      }
+      const owner = await ctx.db.clip.findUnique({ where: { id: input.clipId }, select: { userId: true } });
+      if (!owner) throw new TRPCError({ code: "NOT_FOUND" });
+      const [, clip] = await ctx.db.$transaction([ctx.db.clipLike.create({ data: { userId: ctx.userId, clipId: input.clipId } }), ctx.db.clip.update({ where: { id: input.clipId }, data: { likes: { increment: 1 } }, select: { likes: true } })]);
+      await notify(ctx.db, { userId: owner.userId, type: "like", actorId: ctx.userId, clipId: input.clipId });
+      await notifyIfTop(ctx.db, input.clipId);
+      return { liked: true, likes: clip.likes };
     }),
-    comment: protectedProcedure.input(z.object({ clipId: z.string(), text: z.string().trim().min(1).max(500) })).mutation(({ ctx, input }) => ctx.db.comment.create({ data: { ...input, userId: ctx.userId }, include: { user: true } })),
+    comment: protectedProcedure.input(z.object({ clipId: z.string(), text: z.string().trim().min(1).max(500) })).mutation(async ({ ctx, input }) => {
+      const clip = await ctx.db.clip.findUnique({ where: { id: input.clipId }, select: { userId: true } });
+      if (!clip) throw new TRPCError({ code: "NOT_FOUND" });
+      const comment = await ctx.db.comment.create({ data: { ...input, userId: ctx.userId }, include: { user: true } });
+      await notify(ctx.db, { userId: clip.userId, type: "comment", actorId: ctx.userId, clipId: input.clipId });
+      return comment;
+    }),
     comments: publicProcedure.input(z.object({ clipId: z.string() })).query(({ ctx, input }) => ctx.db.comment.findMany({ where: { clipId: input.clipId }, include: { user: { select: { id: true, name: true, image: true } } }, orderBy: { createdAt: "asc" }, take: 200 })),
     deleteComment: protectedProcedure.input(z.object({ id: z.string() })).mutation(async ({ ctx, input }) => {
       const { count } = await ctx.db.comment.deleteMany({ where: { id: input.id, userId: ctx.userId } });
@@ -44,11 +60,13 @@ export const appRouter = createTRPCRouter({
     }),
   }),
   user: createTRPCRouter({
-    explore: publicProcedure.input(z.object({ game: z.string().optional() }).optional()).query(({ ctx, input }) => ctx.db.user.findMany({ where: { games: input?.game ? { some: { game: { slug: input.game } } } : undefined, id: { not: ctx.session?.user?.id } }, include: { games: { include: { game: true } }, _count: { select: { followers: true } }, ...(ctx.session?.user?.id ? { followers: { where: { followerId: ctx.session.user.id }, select: { followerId: true } } } : {}) }, orderBy: { createdAt: "desc" } })),
+    explore: publicProcedure.input(z.object({ game: z.string().optional() }).optional()).query(async ({ ctx, input }) => ctx.db.user.findMany({ where: { games: input?.game ? { some: { game: { slug: input.game } } } : undefined, id: { notIn: [ctx.session?.user?.id ?? "", ...(await blockedIds(ctx.db, ctx.session?.user?.id))] } }, include: { games: { include: { game: true } }, _count: { select: { followers: true } }, ...(ctx.session?.user?.id ? { followers: { where: { followerId: ctx.session.user.id }, select: { followerId: true } } } : {}) }, orderBy: { createdAt: "desc" } })),
     profile: publicProcedure.input(z.object({ id: z.string() })).query(async ({ ctx, input }) => {
       const user = await ctx.db.user.findUnique({ where: { id: input.id }, include: { games: { include: { game: true } }, clips: { include: { game: true, _count: { select: { comments: true } }, likers: { where: { userId: ctx.session?.user?.id ?? "" }, select: { userId: true } } }, orderBy: { createdAt: "desc" } }, _count: { select: { followers: true, following: true } }, ...(ctx.session?.user?.id ? { followers: { where: { followerId: ctx.session.user.id }, select: { followerId: true } } } : {}) } });
       if (!user) throw new TRPCError({ code: "NOT_FOUND" });
-      return user;
+      const me = ctx.session?.user?.id;
+      const blockedByMe = Boolean(me && (await ctx.db.block.count({ where: { blockerId: me, blockedId: user.id } })));
+      return { ...user, blockedByMe };
     }),
     register: publicProcedure.input(z.object({
       name: z.string().trim().min(2).max(40),
@@ -93,7 +111,7 @@ export const appRouter = createTRPCRouter({
       if (!mine.length) return { reason: "no-games" as const, users: [] };
       const ranked = await ctx.db.userGame.groupBy({
         by: ["userId"],
-        where: { gameId: { in: mine.map((g) => g.gameId) }, userId: { notIn: [me, ...followed.map((f) => f.followingId)] } },
+        where: { gameId: { in: mine.map((g) => g.gameId) }, userId: { notIn: [me, ...followed.map((f) => f.followingId), ...(await blockedIds(ctx.db, me))] } },
         _count: { gameId: true }, orderBy: { _count: { gameId: "desc" } }, take: 12,
       });
       const users = await ctx.db.user.findMany({ where: { id: { in: ranked.map((r) => r.userId) } }, include: { games: { include: { game: true } }, _count: { select: { followers: true } } } });
@@ -105,9 +123,15 @@ export const appRouter = createTRPCRouter({
       const where = { followerId_followingId: { followerId: ctx.userId, followingId: input.userId } };
       const existing = await ctx.db.follow.findUnique({ where });
       if (existing) { await ctx.db.follow.delete({ where }); return { following: false }; }
-      await ctx.db.follow.create({ data: where.followerId_followingId }); return { following: true };
+      if (await isBlocked(ctx.db, ctx.userId, input.userId)) throw new TRPCError({ code: "FORBIDDEN", message: "You can't follow this player." });
+      await ctx.db.follow.create({ data: where.followerId_followingId });
+      await notify(ctx.db, { userId: input.userId, type: "follow", actorId: ctx.userId });
+      return { following: true };
     }),
   }),
+  chat: chatRouter,
+  safety: safetyRouter,
+  notification: notificationRouter,
   discord: createTRPCRouter({
     all: publicProcedure.input(z.object({ game: z.string().optional() }).optional()).query(({ ctx, input }) => ctx.db.discordServer.findMany({ where: input?.game ? { game: { slug: input.game } } : undefined, include: { game: true }, orderBy: { createdAt: "desc" } })),
     submit: protectedProcedure.input(z.object({ name: z.string().trim().min(2).max(80), url: z.string().url().refine((value) => ["https:", "http:"].includes(new URL(value).protocol)), game: z.string().min(1) })).mutation(async ({ ctx, input }) => {
