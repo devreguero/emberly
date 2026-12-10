@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import type { PrismaClient } from "@prisma/client";
+import type { AppDb } from "@/server/db";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 import { weekRange } from "@/clip-url";
 
-type Db = PrismaClient;
+type Db = AppDb;
 
 /** True if either user has blocked the other. */
 export async function isBlocked(db: Db, a: string, b: string) {
@@ -131,6 +131,11 @@ async function unreadByConversation(db: Db, userId: string) {
 
 export const safetyRouter = createTRPCRouter({
   /** Toggle a block. Blocking also removes follows in both directions. */
+  blocked: protectedProcedure.query(async ({ ctx }) => (await ctx.db.block.findMany({
+    where: { blockerId: ctx.userId },
+    include: { blocked: { select: { id: true, name: true, image: true } } },
+    orderBy: { createdAt: "desc" },
+  })).map((b) => b.blocked)),
   block: protectedProcedure.input(z.object({ userId: z.string() })).mutation(async ({ ctx, input }) => {
     if (input.userId === ctx.userId) throw new TRPCError({ code: "BAD_REQUEST" });
     const key = { blockerId_blockedId: { blockerId: ctx.userId, blockedId: input.userId } };

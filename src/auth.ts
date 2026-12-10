@@ -4,7 +4,7 @@ import Google from "next-auth/providers/google";
 import Resend from "next-auth/providers/resend";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { z } from "zod";
-import { db } from "@/server/db";
+import { authDb as db } from "@/server/db";
 import { PASSWORD_MAX, verifyPassword } from "@/password";
 
 const credentials = z.object({ email: z.string().trim().toLowerCase().email(), password: z.string().min(1).max(PASSWORD_MAX) });

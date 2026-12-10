@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import type { PrismaClient } from "@prisma/client";
+import type { AppDb } from "@/server/db";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "@/server/api/trpc";
 import { PLATFORMS, REGIONS } from "@/team-options";
 import { blockedIds, isBlocked, notify, openConversation, sendMessage } from "./social";
@@ -11,7 +11,7 @@ const MAX_OPEN_POSTS = 3;
 const userSelect = { select: { id: true, name: true, image: true } } as const;
 
 /** Load a post with its accepted count; throws NOT_FOUND. */
-async function loadPost(db: PrismaClient, id: string) {
+async function loadPost(db: AppDb, id: string) {
   const post = await db.teamPost.findUnique({ where: { id }, include: { game: true, _count: { select: { members: { where: { status: "accepted" } } } } } });
   if (!post) throw new TRPCError({ code: "NOT_FOUND" });
   return { ...post, freeSlots: post.slots - post._count.members, isOpen: post.status === "open" && post.expiresAt > new Date() };
