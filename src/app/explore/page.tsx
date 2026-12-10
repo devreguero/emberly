@@ -15,7 +15,7 @@ function ForYou() {
   if (suggested.isError) return <div role="alert" className={`${box} text-sm text-fg`}>Could not load suggestions. <button onClick={() => suggested.refetch()} className="font-bold text-brand-text underline">Try again</button></div>;
   const data = suggested.data;
   if (!data || data.reason === "signed-out") return <div className={`${box} text-sm text-fg`}><Link href="/login?callbackUrl=/explore" className="font-bold text-brand-text underline">Sign in</Link> to see players who like the same games as you.</div>;
-  if (data.reason === "no-games") return <div className={`${box} text-sm text-fg`}>Add the games you play to <Link href="/profile/edit" className="font-bold text-brand-text underline">your profile</Link> to get suggestions.</div>;
+  if (data.reason === "no-games") return <div className={`${box} text-sm text-fg`}>Add the games you play to <Link href="/settings?tab=profile" className="font-bold text-brand-text underline">your profile</Link> to get suggestions.</div>;
   return <section aria-labelledby="for-you" className={box}>
     <h2 id="for-you" className="mb-4 text-sm font-black uppercase tracking-widest text-brand-text">For you</h2>
     {!data.users.length ? <p className="text-sm text-muted">No one else plays your games yet. Check back soon!</p> :

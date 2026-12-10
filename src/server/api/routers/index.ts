@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { parseClipUrl, parseDiscordInvite, weekRange } from "@/clip-url";
-import { hashPassword, PASSWORD_MAX, PASSWORD_MIN } from "@/password";
+import { hashPassword, PASSWORD_MAX, PASSWORD_MIN, verifyPassword } from "@/password";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "@/server/api/trpc";
 import { teamRouter } from "./teams";
 import { blockedIds, chatRouter, isBlocked, notificationRouter, notify, notifyIfTop, safetyRouter } from "./social";
@@ -77,6 +77,31 @@ export const appRouter = createTRPCRouter({
       // ponytail: no rate limit on sign-up yet; add one before launch (SCRUM-10).
       if (await ctx.db.user.findUnique({ where: { email: input.email }, select: { id: true } })) throw new TRPCError({ code: "CONFLICT", message: "An account with this email already exists. Sign in instead." });
       await ctx.db.user.create({ data: { name: input.name, email: input.email, passwordHash: await hashPassword(input.password) } });
+      return { success: true };
+    }),
+    // Settings: account details that are only shown to their owner.
+    me: protectedProcedure.query(async ({ ctx }) => {
+      const u = await ctx.db.user.findUnique({ where: { id: ctx.userId }, select: { email: true, createdAt: true, passwordHash: true } });
+      if (!u) throw new TRPCError({ code: "NOT_FOUND" });
+      return { email: u.email, createdAt: u.createdAt, hasPassword: Boolean(u.passwordHash) };
+    }),
+    changePassword: protectedProcedure.input(z.object({ current: z.string().max(PASSWORD_MAX).optional(), next: z.string().min(PASSWORD_MIN).max(PASSWORD_MAX) })).mutation(async ({ ctx, input }) => {
+      const u = await ctx.db.user.findUnique({ where: { id: ctx.userId }, select: { passwordHash: true } });
+      // Accounts made with Google or an email link have no password yet: they can set one.
+      if (u?.passwordHash && !(await verifyPassword(input.current ?? "", u.passwordHash))) throw new TRPCError({ code: "BAD_REQUEST", message: "Your current password is not correct." });
+      await ctx.db.user.update({ where: { id: ctx.userId }, data: { passwordHash: await hashPassword(input.next) } });
+      return { success: true };
+    }),
+    // Deletes the account and everything it owns (relations cascade). 1:1 chats go too,
+    // so the other person is not left with a conversation that has no partner.
+    deleteAccount: protectedProcedure.input(z.object({ password: z.string().max(PASSWORD_MAX).optional(), confirm: z.literal("DELETE") })).mutation(async ({ ctx, input }) => {
+      const u = await ctx.db.user.findUnique({ where: { id: ctx.userId }, select: { passwordHash: true } });
+      if (!u) throw new TRPCError({ code: "NOT_FOUND" });
+      if (u.passwordHash && !(await verifyPassword(input.password ?? "", u.passwordHash))) throw new TRPCError({ code: "BAD_REQUEST", message: "Your password is not correct." });
+      await ctx.db.$transaction([
+        ctx.db.conversation.deleteMany({ where: { members: { some: { userId: ctx.userId } } } }),
+        ctx.db.user.delete({ where: { id: ctx.userId } }),
+      ]);
       return { success: true };
     }),
     updateProfile: protectedProcedure.input(z.object({

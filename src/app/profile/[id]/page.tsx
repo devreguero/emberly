@@ -54,7 +54,7 @@ export default function ProfilePage() {
         <button onClick={share} aria-label="Copy profile link" title="Copy profile link" className={`${circle} mb-1`}>{copied ? <Check size={19} className="text-success" /> : <Share2 size={19} />}</button>
         <div className="rounded-full border-[5px] border-bg"><Avatar name={p.name} image={p.image} size="size-24" /></div>
         {isMe
-          ? <Link href="/profile/edit" aria-label="Edit profile" title="Edit profile" className={`${circle} mb-1`}><Settings size={19} /></Link>
+          ? <Link href="/settings" aria-label="Settings" title="Settings" className={`${circle} mb-1`}><Settings size={19} /></Link>
           : <button onClick={() => me ? setSafety(!safety) : router.push(`/login?callbackUrl=/profile/${p.id}`)} aria-expanded={safety} aria-label="Block or report" title="Block or report" className={`${circle} mb-1`}><MoreHorizontal size={19} /></button>}
       </div>
 
@@ -82,7 +82,7 @@ export default function ProfilePage() {
         <button onClick={() => follow.mutate({ userId: p.id })} disabled={follow.isPending} aria-pressed={following} className={`flex h-12 items-center justify-center gap-2 rounded-full text-sm font-bold transition disabled:opacity-60 ${following ? "bg-raised text-fg" : "bg-brand text-brand-fg hover:bg-brand-hover"} press btn-primary`}>{following ? <><Check size={17} /> Following</> : <>Follow <Plus size={17} /></>}</button>
         <button onClick={() => me ? openChat.mutate({ userId: p.id }) : router.push(`/login?callbackUrl=/profile/${p.id}`)} disabled={openChat.isPending} className="flex h-12 items-center justify-center gap-2 rounded-full border-2 border-brand text-sm font-bold text-brand-text transition press btn-outline">Chat <MessageCircle size={17} /></button>
       </div>}
-      {isMe && <Link href="/profile/edit" className="mt-6 flex h-12 items-center justify-center gap-2 rounded-full border-2 border-brand text-sm font-bold text-brand-text transition press btn-outline"><Pencil size={16} /> Edit profile</Link>}
+      {isMe && <Link href="/settings?tab=profile" className="mt-6 flex h-12 items-center justify-center gap-2 rounded-full border-2 border-brand text-sm font-bold text-brand-text transition press btn-outline"><Pencil size={16} /> Edit profile</Link>}
       {(follow.error ?? openChat.error) && <p role="alert" className="mt-3 text-sm text-danger">{(follow.error ?? openChat.error)?.message}</p>}
       {me && !isMe && (safety || p.blockedByMe) && <div className="mt-4 flex flex-col items-center">{p.blockedByMe && <p className="mb-1 text-sm text-muted">You blocked this player.</p>}<SafetyActions userId={p.id} name={p.name ?? "this player"} blocked={p.blockedByMe} onChange={() => profile.refetch()} /></div>}
     </section>
