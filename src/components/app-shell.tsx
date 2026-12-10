@@ -72,7 +72,7 @@ function Inbox() {
   const badge = (count = 0) => count > 0 && <span className={`absolute -right-0.5 -top-0.5 grid min-w-[18px] place-items-center rounded-full border-2 bg-heart px-1 text-[10px] font-extrabold leading-[14px] text-white border-bg`}>{count > 99 ? "99+" : count}</span>;
   const item = (href: string, label: string, Icon: typeof Bell, count = 0) => {
     const name = count ? `${label} (${count} unread)` : label;
-    return <Link key={href} href={href} aria-label={name} aria-current={path.startsWith(href) ? "page" : undefined} className={`relative grid size-10 place-items-center rounded-full transition hover:bg-surface ${path.startsWith(href) ? "text-brand-text" : "text-fg"} press btn-icon`}><Icon size={21} />{badge(count)}</Link>;
+    return <Link key={href} href={href} aria-label={name} aria-current={path.startsWith(href) ? "page" : undefined} className={`inbox-icon ${href === "/notifications" ? "inbox-bell" : "inbox-send"} press relative grid size-10 place-items-center rounded-full ${path.startsWith(href) ? "text-brand-text" : "text-fg hover:text-brand-text"}`}><Icon size={21} />{badge(count)}</Link>;
   };
   return <>{item("/notifications", "Notifications", Bell, notifications.data)}{item("/messages", "Messages", Send, messages.data)}</>;
 }
