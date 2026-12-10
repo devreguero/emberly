@@ -41,7 +41,7 @@ export default function TeamsPage() {
       : posts.isError ? <div role="alert" className="rounded-2xl border border-line bg-raised px-6 py-12 text-center text-sm text-fg">Could not load teams. <button onClick={() => posts.refetch()} className="font-bold text-brand-text underline">Try again</button></div>
       : !posts.data?.length ? <div className="rounded-2xl bg-surface px-6 py-16 text-center"><Swords className="mx-auto mb-4 text-brand-text" /><h2 className="font-bold">No open teams{game || platform || region ? " for these filters" : " yet"}</h2><p className="mt-2 text-sm text-muted">Be the first: post what you’re looking for.</p></div>
       : <ul className="grid gap-3 sm:grid-cols-2">{posts.data.map(p => <li key={p.id}><Link href={`/teams/${p.id}`} className="card-hover block h-full rounded-2xl border border-line bg-surface p-4">
-          <div className="flex items-start justify-between gap-3"><h2 className="font-bold leading-tight">{p.title}</h2><GameTag>{p.game.name}</GameTag></div>
+          <div className="flex items-start justify-between gap-3"><h2 className="font-bold leading-tight">{p.title}</h2><GameTag slug={p.game.slug}>{p.game.name}</GameTag></div>
           {p.description && <p className="mt-2 line-clamp-2 text-sm text-muted">{p.description}</p>}
           <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted">{[p.platform, p.region, p.rank].filter(Boolean).map(t => <span key={t}>{t}</span>)}</div>
           <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-xs">

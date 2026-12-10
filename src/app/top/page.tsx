@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Trophy } from "lucide-react";
 import { ClipCard } from "@/components/clip-card";
-import { FeedTabs, PageTitle, SelectGame } from "@/components/ui";
+import { FeedTabs, GameIcon, PageTitle, SelectGame } from "@/components/ui";
 import { api } from "@/trpc/react";
 
 export default function TopPage() {
@@ -33,7 +33,7 @@ export default function TopPage() {
             <p className="mt-2 text-sm text-muted">Clips posted this week enter the Top as soon as they get likes.</p>
           </div>
         : top.data.groups.map(({ game: g, clips }) => <section key={g.slug} aria-labelledby={`top-${g.slug}`}>
-            <h2 id={`top-${g.slug}`} className="mb-3 flex items-center gap-2 text-lg font-extrabold"><Trophy size={18} className="text-brand-text" />{g.name}</h2>
+            <h2 id={`top-${g.slug}`} className="mb-3 flex items-center gap-3 text-lg font-extrabold"><GameIcon slug={g.slug} name={g.name} className="size-9 rounded-[12px]" />{g.name}</h2>
             <ol className="grid gap-5">{clips.map((clip, i) => <li key={clip.id}><div className="mb-2 text-sm font-extrabold text-brand-text">#{i + 1}</div><ClipCard clip={clip} /></li>)}</ol>
           </section>)}
     </div>

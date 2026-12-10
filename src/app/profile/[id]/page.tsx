@@ -58,7 +58,7 @@ export default function ProfilePage() {
           : <button onClick={() => me ? setSafety(!safety) : router.push(`/login?callbackUrl=/profile/${p.id}`)} aria-expanded={safety} aria-label="Block or report" title="Block or report" className={`${circle} mb-1`}><MoreHorizontal size={19} /></button>}
       </div>
 
-      {p.games.length > 0 && <div className="mt-4 flex flex-wrap justify-center gap-2">{p.games.slice(0, 3).map(({ game }) => <GameTag key={game.slug}>{game.name}</GameTag>)}{p.games.length > 3 && <GameTag>+{p.games.length - 3}</GameTag>}</div>}
+      {p.games.length > 0 && <div className="mt-4 flex flex-wrap justify-center gap-2">{p.games.slice(0, 3).map(({ game }) => <GameTag key={game.slug} slug={game.slug}>{game.name}</GameTag>)}{p.games.length > 3 && <GameTag>+{p.games.length - 3}</GameTag>}</div>}
       <p className="mt-3 text-sm text-muted">Member since {new Date(p.createdAt).toLocaleDateString(undefined, { month: "short", year: "numeric" })}</p>
       <h1 className="mt-1 text-[1.9rem] font-extrabold leading-tight tracking-[-.03em]">{p.name ?? "Player"}</h1>
       <p className="mx-auto mt-1.5 max-w-md whitespace-pre-line text-sm text-muted">{p.bio || (isMe ? "Add a bio so people know what you play." : "No bio yet. Just here to play.")}</p>

@@ -38,7 +38,7 @@ export function ClipCard({ clip }: { clip: Clip }) {
         <Avatar name={clip.user.name} image={clip.user.image} size="size-10" />
         <div className="min-w-0"><div className="truncate text-sm font-bold">{clip.user.name ?? "Player"}</div><div className="text-xs text-muted">{when(clip.createdAt)}</div></div>
       </Link>
-      <span className="ml-auto"><GameTag>{clip.game.name}</GameTag></span>
+      <span className="ml-auto"><GameTag slug={clip.game.slug}>{clip.game.name}</GameTag></span>
     </header>
 
     <div className="relative mx-3 aspect-video overflow-hidden rounded-[20px] bg-black">

@@ -30,7 +30,7 @@ export default function TeamPage() {
   return <div className="mx-auto max-w-2xl">
     <Link href="/teams" className="mb-5 inline-flex items-center gap-2 text-xs text-muted hover:text-fg"><ArrowLeft size={14} /> All teams</Link>
     <article className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-      <div className="flex items-start justify-between gap-3"><h1 className="text-2xl font-black leading-tight">{p.title}</h1><GameTag>{p.game.name}</GameTag></div>
+      <div className="flex items-start justify-between gap-3"><h1 className="text-2xl font-black leading-tight">{p.title}</h1><GameTag slug={p.game.slug}>{p.game.name}</GameTag></div>
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">{p.platform && <span>Platform: <b>{p.platform}</b></span>}{p.region && <span>Region: <b>{p.region}</b></span>}{p.rank && <span>Rank: <b>{p.rank}</b></span>}</div>
       {p.description && <p className="mt-4 whitespace-pre-line text-sm leading-6 text-fg">{p.description}</p>}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-sm">
